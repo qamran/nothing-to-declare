@@ -21,7 +21,7 @@ Nothing to Declare is built in five stages, called **deliverables**. Each delive
 
 ## Check your work before pushing
 
-You need Python 3.13 or newer and Node.js 22 or newer.
+You need Python 3.13 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. No API key is needed.
 
 ```
 python -m unittest discover -s scripts/tests
@@ -30,6 +30,12 @@ cd web
 npm ci
 npm run typecheck
 npm run build
+cd ../api
+uv sync
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy .
+uv run pytest
 ```
 
 The second command lists any commits that do not name a ticket.

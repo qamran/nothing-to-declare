@@ -10,3 +10,6 @@ mockup/
 .next/
 next-env.d.ts
 *.tsbuildinfo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

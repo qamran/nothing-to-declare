@@ -52,10 +52,10 @@
 
 **Produces:** `ScriptedModel(replies: list[AIMessage | Exception])`, a LangChain chat model. It gives the replies in order, raises any exception in the list, and keeps what it was sent in `.seen: list[list[BaseMessage]]`. Running out of replies fails the test.
 
-- [ ] **Step 1:** Create `api/pyproject.toml` with pinned minor versions, strict mypy, ruff, and pytest with `--disable-socket`
-- [ ] **Step 2:** Write failing tests: replies come in order; tool calls survive; a listed exception is raised; running out raises `AssertionError`; opening a socket raises `SocketBlockedError`; no key is visible to tests
-- [ ] **Step 3:** Write `scripted.py` and `conftest.py`. `uv run pytest`, `ruff` and `mypy` pass.
-- [ ] **Step 4:** Commit with `Closes #22`
+- [x] **Step 1:** Create `api/pyproject.toml` with pinned minor versions, strict mypy, ruff, and pytest with `--disable-socket`
+- [x] **Step 2:** Write failing tests: replies come in order; tool calls survive; a listed exception is raised; running out raises `AssertionError`; opening a socket raises `SocketBlockedError`; no key is visible to tests
+- [x] **Step 3:** Write `scripted.py` and `conftest.py`. `uv run pytest`, `ruff` and `mypy` pass.
+- [x] **Step 4:** Commit with `Closes #22`
 
 ### Task 2: Agent and tools ([#4](https://github.com/qamran/nothing-to-declare/issues/4))
 
