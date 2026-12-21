@@ -36,17 +36,17 @@ On your own computer the commit is `local`.
 ## If the Release workflow fails
 
 - **A check failed:** the site is already live, because Vercel does not wait for the workflow. Decide whether visitors are affected. If they are, roll back first and fix the problem afterwards.
-- **The live site shows the wrong version:** the message names the expected and the last seen version. Look at the deployment in Vercel. When it is fixed, choose *Re-run failed jobs* on GitHub. Running the workflow twice is safe.
+- **The live site shows the wrong version:** the message names the expected and the last seen version. Look at the deployment in Vercel. When it is fixed, choose *Re-run failed jobs* on GitHub. Running the workflow twice is safe. If another merge followed shortly after, only the newest run counts, because the older commit is no longer live.
 
 No tag is created in either case.
 
 ## Rolling back
 
-Rolling back makes Vercel show the previous version again, without building anything. On the free plan, only the version directly before the current one can be restored.
+Rolling back makes Vercel show the previous deployment again, without building anything. On the free plan, only the deployment directly before the current one can be restored. Every merge makes a new deployment, even if only a document changed. So do not merge anything else while you are unsure about a release, or you lose the working version you could go back to.
 
 1. Open the project in Vercel and choose **Instant Rollback** on the Production Deployment tile.
 2. Choose the previous deployment and confirm.
-3. Open `/version.json` and check that it shows the older commit.
+3. Open `/version.json` and check that it shows the older commit. The deployment before v0.1.0 has no such page, so rolling back v0.1.0 gives a "not found" page instead.
 
 The same with the command line, using the address of the previous deployment: `vercel rollback <address>`.
 

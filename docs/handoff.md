@@ -10,23 +10,22 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 ## Where we are
 
-**Deliverable 1 of 5: Foundations**, on the branch `deliverable-1-foundations`. No pull request is open yet.
+**Deliverable 1 of 5: Foundations**, on the branch `deliverable-1-foundations`, in pull request [#37](https://github.com/qamran/nothing-to-declare/pull/37). The code is finished and reviewed.
 
 | Ticket | State |
 |---|---|
 | [#1](https://github.com/qamran/nothing-to-declare/issues/1) Placeholder page on Vercel | Done and live at https://nothing-to-declare.vercel.app |
 | [#2](https://github.com/qamran/nothing-to-declare/issues/2) Trial of the inbox agent | Done. Closes when the branch is merged. |
 | [#3](https://github.com/qamran/nothing-to-declare/issues/3) Design document | Done and approved. Closes when the branch is merged. |
-| [#20](https://github.com/qamran/nothing-to-declare/issues/20) Issue, pull request and commit rules | **Next.** Only the tests exist. |
-| [#6](https://github.com/qamran/nothing-to-declare/issues/6) Automatic checks | Not started |
-| [#21](https://github.com/qamran/nothing-to-declare/issues/21) Releases, and shipping v0.1.0 | Not started |
+| [#20](https://github.com/qamran/nothing-to-declare/issues/20) Issue, pull request and commit rules | Done. Closes when the branch is merged. |
+| [#6](https://github.com/qamran/nothing-to-declare/issues/6) Automatic checks | Done. The rule for `main` is active. Close it after the merge, once the checks have also passed on `main`. |
+| [#21](https://github.com/qamran/nothing-to-declare/issues/21) Releases, and shipping v0.1.0 | Built. The release and the trial rollback can only happen after the merge. |
 
 ## What to do next
 
-1. Read the [plan for deliverable 1](superpowers/plans/2026-12-22-deliverable-1-foundations.md).
-2. Continue with task 1 at step 3: write `scripts/ticket_links.py`. Its tests are in `scripts/tests/test_ticket_links.py`. They fail now because the script does not exist yet, which is expected.
-3. Run the tests with `python -m unittest discover -s scripts/tests`.
-4. Finish tasks 1 to 4 in order. Then write a plan for deliverable 2 and carry on.
+1. If pull request #37 is still open, finish task 4 of the [plan for deliverable 1](superpowers/plans/2026-12-22-deliverable-1-foundations.md): merge it, confirm that `v0.1.0` was released, try a rollback once as described in [releasing.md](releasing.md), and tick the criteria on #6 and #21.
+2. Create the branch for deliverable 2 from `main` and write its plan. It starts with [#22](https://github.com/qamran/nothing-to-declare/issues/22), the Python project and the scripted model.
+3. Build its tickets in the order given on the board.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 
@@ -37,7 +36,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - Every commit names its ticket, with `Refs #n` or `Closes #n`.
 - The agent opens, checks and merges each pull request without asking again. A separate review agent reads the code once per deliverable, before the merge.
 - `main` is the live site. Merge only finished deliverables, then check the live site.
-- A GitHub rule should block merging into `main` while a check is failing. The owner has approved adding it.
+- A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
 
 **Models and keys**
@@ -82,5 +81,7 @@ Git ignores these, so a fresh clone does not have them.
 ## Practical notes
 
 - The owner's computer runs Windows. Use `python -X utf8` when a script prints special characters.
+- Run the script tests with `python -m unittest discover -s scripts/tests`.
+- The Vercel and GitHub command lines are signed in on the owner's computer. Preview sites need a Vercel login.
 - Playwright works with the installed Chrome: `uv run --no-project --with playwright python <script>` and `launch(channel="chrome")`.
 - Commits in this repository use the owner's GitHub no-reply address, which is already set in the local git configuration.
