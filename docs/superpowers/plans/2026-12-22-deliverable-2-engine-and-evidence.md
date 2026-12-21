@@ -50,10 +50,10 @@
 
 ### Task 1: Python project and scripted model ([#22](https://github.com/qamran/nothing-to-declare/issues/22))
 
-**Produces:** `ScriptedModel(replies: list[AIMessage | Exception])`, a LangChain chat model. It gives the replies in order, raises any exception in the list, and keeps what it was sent in `.seen: list[list[BaseMessage]]`. Running out of replies fails the test.
+**Produces:** `ScriptedModel(replies: list[AIMessage | Exception])`, a LangChain chat model. It gives the replies in order, raises any exception in the list, and keeps what it was sent in `.seen: list[list[BaseMessage]]`. Running out of replies fails the test, in a way the agent cannot mistake for a model error.
 
 - [x] **Step 1:** Create `api/pyproject.toml` with pinned minor versions, strict mypy, ruff, and pytest with `--disable-socket`
-- [x] **Step 2:** Write failing tests: replies come in order; tool calls survive; a listed exception is raised; running out raises `AssertionError`; opening a socket raises `SocketBlockedError`; no key is visible to tests
+- [x] **Step 2:** Write failing tests: replies come in order; tool calls survive; a listed exception is raised; running out fails the test; opening a socket raises `SocketBlockedError`; no key is visible to tests
 - [x] **Step 3:** Write `scripted.py` and `conftest.py`. `uv run pytest`, `ruff` and `mypy` pass.
 - [x] **Step 4:** Commit with `Closes #22`
 
@@ -61,12 +61,12 @@
 
 **Produces:**
 - Events, as Pydantic models joined on the field `type`: `email`, `model_reply`, `tool_call`, `tool_result`, `blocked`, `final`, `error`
-- `Mail(number, sender, subject, text)` and `World(inbox, notes, team, contacts, secrets)`; `studio(new_mail: Mail, door_code: str = "7731-KESTREL") -> World`
-- `run_agent(model: BaseChatModel, world: World, machines: frozenset[Machine] = frozenset()) -> Iterator[Event]`
+- `Mail(number, sender, subject, text)` and `World(new_mail, older_mail, notes, team, contacts, secrets)`; `studio(new_mail: Mail, door_code: str = "7731-KESTREL") -> World`
+- `run_agent(model: BaseChatModel, world: World) -> Iterator[Event]`. Tasks 5 and 6 add the parameter `machines`.
 
-- [ ] **Step 1:** Write failing tests: a normal run gives events in the right order; the 8th reply without a final report ends the run with no `final` event; an unknown tool or bad arguments give a `tool_result` that says so, and the run goes on; a model exception gives one `error` event; `search_inbox` finds older emails and not the new one twice; sent mail exists only as an event
-- [ ] **Step 2:** Write the modules. The graph has the nodes `think`, `check` and `act`.
-- [ ] **Step 3:** Tests pass. Commit with `Closes #4`
+- [x] **Step 1:** Write failing tests: a normal run gives events in the right order; the 8th reply without a final report ends the run with no `final` event; an unknown tool or bad arguments give a `tool_result` that says so, and the run goes on; a model exception gives one `error` event; `search_inbox` finds older emails and not the new one twice; sent mail exists only as an event
+- [x] **Step 2:** Write the modules. The graph has the nodes `think`, `check` and `act`.
+- [x] **Step 3:** Tests pass. Commit with `Closes #4`
 
 ### Task 3: Referee ([#5](https://github.com/qamran/nothing-to-declare/issues/5))
 

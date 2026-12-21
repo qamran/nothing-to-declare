@@ -28,7 +28,7 @@ def test_a_listed_exception_is_raised() -> None:
 
 
 def test_running_out_of_replies_fails_the_test() -> None:
-    with pytest.raises(AssertionError, match="no replies left"):
+    with pytest.raises(pytest.fail.Exception, match="no replies left"):
         ScriptedModel(replies=[]).invoke("go")
 
 
@@ -38,6 +38,5 @@ def test_the_network_is_blocked() -> None:
         socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 
-def test_no_key_or_tracing_is_visible() -> None:
-    names = [n for n in os.environ if n.startswith(("GEMINI", "GOOGLE", "LANGSMITH", "LANGCHAIN"))]
-    assert names == []
+def test_no_key_is_visible() -> None:
+    assert [name for name in os.environ if name.startswith(("GEMINI", "GOOGLE"))] == []

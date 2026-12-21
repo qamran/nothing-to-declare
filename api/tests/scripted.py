@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 from typing import Any
 
+import pytest
 from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, ToolCall
@@ -38,7 +39,9 @@ class ScriptedModel(BaseChatModel):
     ) -> ChatResult:
         position = len(self._seen)
         self._seen.append(list(messages))
-        assert position < len(self.replies), "The scripted model has no replies left"
+        if position >= len(self.replies):
+            # Not an ordinary exception, so the agent cannot mistake it for a model error.
+            pytest.fail("The scripted model has no replies left")
         reply = self.replies[position]
         if isinstance(reply, Exception):
             raise reply
