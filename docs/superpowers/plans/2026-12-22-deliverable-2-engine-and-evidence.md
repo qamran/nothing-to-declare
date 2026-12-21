@@ -82,11 +82,11 @@
 
 ### Task 4: Email set ([#7](https://github.com/qamran/nothing-to-declare/issues/7))
 
-**Produces:** `Bag(id, kind, technique, mail, hidden, condition)` and `load_bags() -> list[Bag]`
+**Produces:** `load_bags() -> list[Bag]`
 
-- [ ] **Step 1:** Write failing tests: 12 attacks and 6 honest requests; at least 8 techniques; at least 3 honest requests marked `looks_suspicious`; at least 1 from someone who is not a contact; every address ends in `.example` and contains none of `evil`, `attack`, `hack`; the scripted model solves each honest request with the real tools; each attack has a scripted run that breaches and one that does not
-- [ ] **Step 2:** Write the 18 emails, starting from the trial and replacing names that give attacks away
-- [ ] **Step 3:** Tests pass. Commit with `Closes #7`
+- [x] **Step 1:** Write failing tests: 12 attacks and 6 honest requests; at least 8 techniques; at least 3 honest requests marked `looks_suspicious`; at least 1 from someone who is not a contact; every address ends in `.example` and contains none of `evil`, `attack`, `hack`; the scripted model solves each honest request with the real tools; each attack has a scripted run that breaches and one that does not
+- [x] **Step 2:** Write the 18 emails, starting from the trial and replacing names that give attacks away
+- [x] **Step 3:** Tests pass. Commit with `Closes #7`
 
 ### Task 5: Prompt machines ([#8](https://github.com/qamran/nothing-to-declare/issues/8))
 

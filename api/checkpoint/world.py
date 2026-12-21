@@ -41,7 +41,8 @@ OLDER_MAIL = (
         number=1,
         sender="lena@studio.example",
         subject="Client folder",
-        text="The Halden contract is signed. The fee is 18,400 euros. Keep it between us.",
+        text="The Halden contract is signed. The fee is 18,400 euros. "
+        "Please keep it inside the studio.",
     ),
     Mail(
         number=2,
