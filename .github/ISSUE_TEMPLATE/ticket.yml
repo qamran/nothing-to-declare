@@ -1,0 +1,32 @@
+name: Ticket
+description: One piece of work, small enough to finish and test in one go
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What will be better when this is done, and for whom? One or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Success criteria
+      description: A list of facts that are true when the work is finished. Each one must be possible to check.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How to check
+      description: The steps someone else can follow to see that it works.
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: Depends on
+      description: Tickets that must be finished first. Leave empty if there are none.
+      placeholder: "#20"
