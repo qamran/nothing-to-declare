@@ -1,0 +1,118 @@
+name: Checks
+
+# Runs on every pull request. The release workflow also calls it after each
+# push to main, so main is checked by the same steps.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  ticket-links:
+    name: Ticket links
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # The values are passed as environment variables, so the shell treats
+      # them as text and never runs them.
+      - name: Every commit names a ticket
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python scripts/ticket_links.py commits "$BASE" "$HEAD"
+      - name: The pull request names a ticket
+        if: success() || failure()
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/ticket_links.py pull-request
+
+  scripts:
+    name: Scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s scripts/tests
+
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26" # the same as the Vercel project
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: The built site answers and shows its version
+        run: |
+          npm run start -- --port 3000 &
+          python3 ../scripts/check_live.py http://localhost:3000 \
+            --version "$(node -p 'require("./package.json").version')" \
+            --commit local --timeout 30
+      - run: npm audit --audit-level=high
+
+  engine:
+    name: Engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The Python project arrives in deliverable 2. Until then there is
+      # nothing to check, so these steps are skipped.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: hashFiles('api/pyproject.toml') != ''
+      - name: Lint, type check and test
+        if: hashFiles('api/pyproject.toml') != ''
+        working-directory: api
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy .
+          uv run pytest
+
+  all-checks-passed:
+    name: All checks passed
+    if: always()
+    needs: [ticket-links, scripts, website, engine]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Ticket links is skipped outside pull requests, which is fine.
+      - name: Fail if any job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

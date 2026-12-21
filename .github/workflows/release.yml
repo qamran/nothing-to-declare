@@ -1,0 +1,65 @@
+name: Release
+
+# Runs after each merge into main. Vercel publishes main by itself. This
+# workflow proves that the live site is the merged code, then tags it.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+
+  release:
+    name: Check the live site and tag it
+    needs: checks
+    # Ticket links is always skipped here. Without this line, GitHub may pass
+    # that skip on to this job.
+    if: ${{ !cancelled() && needs.checks.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to create the tag and the release
+      issues: read # to read the ticket titles
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Read the version
+        id: version
+        run: echo "version=$(jq -er .version web/package.json)" >> "$GITHUB_OUTPUT"
+      - name: Wait until the live site shows this commit
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          python scripts/check_live.py https://nothing-to-declare.vercel.app
+          --version "$VERSION" --commit "$GITHUB_SHA"
+      - name: Create the tag and release, unless the version already has one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          # ls-remote answers 0 when the tag exists and 2 when it does not.
+          # Anything else is a real error and must not look like "no tag".
+          found=0
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" || found=$?
+          if [ "$found" = 0 ]; then
+            echo "$TAG already exists, so there is nothing to release."
+          elif [ "$found" = 2 ]; then
+            python scripts/release_notes.py "$GITHUB_SHA" > notes.md
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+          else
+            exit "$found"
+          fi

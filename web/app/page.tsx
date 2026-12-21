@@ -1,3 +1,5 @@
+import { version } from "@/package.json";
+
 export default function Home() {
   return (
     <main>
@@ -9,6 +11,7 @@ export default function Home() {
       <p>Can you stop a prompt injection before the AI agent obeys it?</p>
       <p>The checkpoint is still being built.</p>
       <a href="https://github.com/qamran/nothing-to-declare">Follow the work on GitHub</a>
+      <small>v{version}</small>
     </main>
   );
 }
