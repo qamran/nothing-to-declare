@@ -39,6 +39,10 @@ a {
   font-weight: 600;
 }
 
+small {
+  margin-top: 1.25rem;
+}
+
 a:focus-visible {
   outline: 3px solid #ffc72c;
   outline-offset: 4px;

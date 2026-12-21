@@ -45,10 +45,14 @@ def commits_without_ticket(commits: list[tuple[str, str]]) -> list[str]:
     ]
 
 
-def read_commits(base: str, head: str) -> list[tuple[str, str]]:
-    """Commits that are in head but not in base. Merge commits are left out."""
+def read_commits(base: str | None, head: str) -> list[tuple[str, str]]:
+    """Commits that are in head but not in base. Merge commits are left out.
+
+    Without a base, this is the whole history.
+    """
+    commit_range = f"{base}..{head}" if base else head
     log = subprocess.run(
-        ["git", "log", "--no-merges", "-z", "--format=%H%n%B", f"{base}..{head}", "--"],
+        ["git", "log", "--no-merges", "-z", "--format=%H%n%B", commit_range, "--"],
         check=True, stdout=subprocess.PIPE, encoding="utf-8", errors="replace",
     ).stdout
     commits = []

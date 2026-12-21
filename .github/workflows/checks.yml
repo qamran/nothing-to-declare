@@ -75,6 +75,12 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - name: The built site answers and shows its version
+        run: |
+          npm run start -- --port 3000 &
+          python3 ../scripts/check_live.py http://localhost:3000 \
+            --version "$(node -p 'require("./package.json").version')" \
+            --commit local --timeout 30
       - run: npm audit --audit-level=high
 
   engine:

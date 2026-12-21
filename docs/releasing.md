@@ -1,0 +1,59 @@
+# Releasing and rolling back
+
+The live site is https://nothing-to-declare.vercel.app. Vercel publishes whatever is on the branch `main`, so merging a pull request into `main` is what makes a release.
+
+## Making a release
+
+There is one release for each deliverable. The versions are listed in [section 15 of the design](superpowers/specs/2026-12-22-nothing-to-declare-design.md#15-how-work-is-done-and-released).
+
+1. On the deliverable's branch, set the new version in `web/`:
+
+   ```
+   npm version 0.2.0 --no-git-tag-version
+   ```
+
+2. Open the pull request. Vercel comments with a **preview address**, which is a private copy of the site to try before the merge.
+3. When the checks have passed and the review is done, merge with a merge commit.
+4. Watch the [Release workflow](https://github.com/qamran/nothing-to-declare/actions/workflows/release.yml). It does the rest:
+   - It runs all checks again on `main`.
+   - It waits up to 10 minutes until the live site shows the merged commit and version.
+   - It creates a tag, such as `v0.2.0`, and release notes that list the finished tickets.
+
+If the merge did not change the version, for example because only a document changed, the workflow still checks the live site but creates no release.
+
+The release notes list tickets that a commit closed with `Closes #n`. Pull request text is not read.
+
+## Checking the live site yourself
+
+Open https://nothing-to-declare.vercel.app/version.json. It shows the version and the full id of the commit that the site was built from:
+
+```json
+{"version": "0.1.0", "commit": "6fc57817512fa9619cd3bd717360eabd1667850d"}
+```
+
+On your own computer the commit is `local`.
+
+## If the Release workflow fails
+
+- **A check failed:** the site is already live, because Vercel does not wait for the workflow. Decide whether visitors are affected. If they are, roll back first and fix the problem afterwards.
+- **The live site shows the wrong version:** the message names the expected and the last seen version. Look at the deployment in Vercel. When it is fixed, choose *Re-run failed jobs* on GitHub. Running the workflow twice is safe.
+
+No tag is created in either case.
+
+## Rolling back
+
+Rolling back makes Vercel show the previous version again, without building anything. On the free plan, only the version directly before the current one can be restored.
+
+1. Open the project in Vercel and choose **Instant Rollback** on the Production Deployment tile.
+2. Choose the previous deployment and confirm.
+3. Open `/version.json` and check that it shows the older commit.
+
+The same with the command line, using the address of the previous deployment: `vercel rollback <address>`.
+
+**After a rollback, Vercel stops publishing `main`.** New merges stay invisible until you promote a deployment:
+
+1. Fix the problem on a branch and merge it as usual. The Release workflow will fail, because the fix is not live yet.
+2. In Vercel, choose **Manage** on the Production Deployment tile, choose the newest deployment and confirm. The command is `vercel promote <address>`. This also makes Vercel publish `main` again.
+3. Re-run the failed Release workflow.
+
+Tags and releases on GitHub are not changed by a rollback.
