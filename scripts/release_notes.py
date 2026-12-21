@@ -7,6 +7,7 @@ Ticket titles come from GitHub, through the gh command.
 
 import subprocess
 import sys
+from collections.abc import Callable
 
 from ticket_links import closed_tickets, read_commits
 
@@ -33,11 +34,23 @@ def _title(ticket: int) -> str:
     return _output("gh", "issue", "view", str(ticket), "--json", "title", "--jq", ".title")
 
 
+def with_titles(tickets: list[int], title: Callable[[int], str]) -> list[tuple[int, str]]:
+    """Adds titles. A mistyped number in an old commit must not block every release."""
+    found = []
+    for ticket in tickets:
+        try:
+            found.append((ticket, title(ticket)))
+        except subprocess.CalledProcessError:
+            print(f"Warning: the title of #{ticket} could not be read.", file=sys.stderr)
+            found.append((ticket, "(title not found)"))
+    return found
+
+
 def main(commit: str) -> None:
     tags = _output("git", "tag", "--merged", commit, "--sort=-version:refname", "--list", "v*")
     last_tag = tags.splitlines()[0] if tags else None
     commits = read_commits(last_tag, commit)
-    print(notes([(ticket, _title(ticket)) for ticket in closed_in(commits)]))
+    print(notes(with_titles(closed_in(commits), _title)))
 
 
 if __name__ == "__main__":
