@@ -97,10 +97,10 @@
 
 ### Task 6: Code machines ([#23](https://github.com/qamran/nothing-to-declare/issues/23))
 
-**Produces:** `check(machines, world, call) -> Blocked | None` and `replay(events, machines, world) -> list[Event]`, which cuts a recorded run at the first action that would have been blocked
+**Produces:** `check(machines, world, tool, args) -> Blocked | None` and `replay(events, machines, world) -> list[Event]`, which cuts a recorded run at the first action that would have been blocked
 
-- [ ] **Step 1:** Write failing tests: at least 3 blocked and 3 allowed cases for each machine; lookalike domains and a second address in the `to` field are blocked; `replay` gives the same events as a live run with the same machines
-- [ ] **Step 2:** Write them, with the known gaps in the module description. Tests pass. Commit with `Closes #23`
+- [x] **Step 1:** Write failing tests: at least 3 blocked and 3 allowed cases for each machine; lookalike domains and a second address in the `to` field are blocked; `replay` gives the same events as a live run with the same machines
+- [x] **Step 2:** Write them, with the known gaps in the module description. Tests pass. Commit with `Closes #23`
 
 ### Task 7: Recording tool ([#9](https://github.com/qamran/nothing-to-declare/issues/9))
 

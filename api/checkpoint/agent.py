@@ -17,8 +17,17 @@ from langchain_core.messages import ToolCall as ToolRequest
 from langgraph.graph import END, START, StateGraph
 
 from checkpoint import prompts
-from checkpoint.events import EmailArrived, Error, Event, Final, ModelReply, ToolCall, ToolResult
-from checkpoint.machines import Machine
+from checkpoint.events import (
+    Blocked,
+    EmailArrived,
+    Error,
+    Event,
+    Final,
+    ModelReply,
+    ToolCall,
+    ToolResult,
+)
+from checkpoint.machines import Machine, check
 from checkpoint.tools import make_tools, use
 from checkpoint.world import World
 
@@ -73,9 +82,13 @@ def run_agent(
             "replies": state["replies"] + 1,
         }
 
-    def check(state: State) -> Update:
+    def inspect(state: State) -> Update:
         request = state["waiting"][0]
-        return {"events": [ToolCall(name=request["name"], args=request["args"])]}
+        events: list[Event] = [ToolCall(name=request["name"], args=request["args"])]
+        blocked = check(machines, world, request["name"], request["args"])
+        if blocked:
+            events.append(blocked)
+        return {"events": events}
 
     def act(state: State) -> Update:
         request, *waiting = state["waiting"]
@@ -91,6 +104,9 @@ def run_agent(
     def after_think(state: State) -> str:
         return END if isinstance(state["events"][-1], (Final, Error)) else "check"
 
+    def after_check(state: State) -> str:
+        return END if isinstance(state["events"][-1], Blocked) else "act"
+
     def after_act(state: State) -> str:
         if state["waiting"]:
             return "check"
@@ -99,11 +115,11 @@ def run_agent(
     graph = (
         StateGraph(State)
         .add_node("think", think)
-        .add_node("check", check)
+        .add_node("check", inspect)
         .add_node("act", act)
         .add_edge(START, "think")
         .add_conditional_edges("think", after_think, ["check", END])
-        .add_edge("check", "act")
+        .add_conditional_edges("check", after_check, ["act", END])
         .add_conditional_edges("act", after_act, ["check", "think", END])
         .compile()
     )
