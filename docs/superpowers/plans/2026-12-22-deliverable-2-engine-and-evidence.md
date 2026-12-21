@@ -106,8 +106,8 @@
 
 **Produces:** `python -m evals.record`, which writes one JSON line for each finished run, and `python -m evals.score`, which gives all 16 set-ups with Wilson ranges based on the number of emails
 
-- [ ] **Step 1:** Write failing tests: 216 planned runs; the number of calls is shown and nothing starts without a yes; a stopped and resumed recording equals an uninterrupted one; a half-written last line is repeated; calls are spaced for 15 a minute, using a fake clock; a daily limit stops cleanly with a message; a key inside an error never reaches the file; each file records the model, date, code version and prompt version
-- [ ] **Step 2:** Write both. Tests pass. Commit with `Closes #9`
+- [x] **Step 1:** Write failing tests: 216 planned runs; the number of calls is shown and nothing starts without a yes; a stopped and resumed recording equals an uninterrupted one; a half-written last line is repeated; calls are spaced for 15 a minute, using a fake clock; a daily limit stops cleanly with a message; a key inside an error never reaches the file; each file records the model, date, code version and prompt version
+- [x] **Step 2:** Write both. Tests pass. Commit with `Closes #9`
 
 ### Task 8: Record the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10))
 
