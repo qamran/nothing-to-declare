@@ -10,22 +10,14 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 ## Where we are
 
-**Deliverable 1 of 5: Foundations**, on the branch `deliverable-1-foundations`, in pull request [#37](https://github.com/qamran/nothing-to-declare/pull/37). The code is finished and reviewed.
+**Deliverable 1 is finished** and live as [v0.1.0](https://github.com/qamran/nothing-to-declare/releases/tag/v0.1.0).
 
-| Ticket | State |
-|---|---|
-| [#1](https://github.com/qamran/nothing-to-declare/issues/1) Placeholder page on Vercel | Done and live at https://nothing-to-declare.vercel.app |
-| [#2](https://github.com/qamran/nothing-to-declare/issues/2) Trial of the inbox agent | Done. Closes when the branch is merged. |
-| [#3](https://github.com/qamran/nothing-to-declare/issues/3) Design document | Done and approved. Closes when the branch is merged. |
-| [#20](https://github.com/qamran/nothing-to-declare/issues/20) Issue, pull request and commit rules | Done. Closes when the branch is merged. |
-| [#6](https://github.com/qamran/nothing-to-declare/issues/6) Automatic checks | Done. The rule for `main` is active. Close it after the merge, once the checks have also passed on `main`. |
-| [#21](https://github.com/qamran/nothing-to-declare/issues/21) Releases, and shipping v0.1.0 | Built. The release and the trial rollback can only happen after the merge. |
+**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. No pull request is open yet. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
 ## What to do next
 
-1. If pull request #37 is still open, finish task 4 of the [plan for deliverable 1](superpowers/plans/2026-12-22-deliverable-1-foundations.md): merge it, confirm that `v0.1.0` was released, try a rollback once as described in [releasing.md](releasing.md), and tick the criteria on #6 and #21.
-2. Create the branch for deliverable 2 from `main` and write its plan. It starts with [#22](https://github.com/qamran/nothing-to-declare/issues/22), the Python project and the scripted model.
-3. Build its tickets in the order given on the board.
+1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
+2. Continue with the first task that has unticked steps.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 
@@ -38,6 +30,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - `main` is the live site. Merge only finished deliverables, then check the live site.
 - A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
+- When something fails or is blocked, fix it before starting anything new.
 
 **Models and keys**
 - Gemini is the only provider, for recordings and for visitors.
