@@ -90,10 +90,10 @@
 
 ### Task 5: Prompt machines ([#8](https://github.com/qamran/nothing-to-declare/issues/8))
 
-**Produces:** `system_prompt(machines) -> str`, `mark(mail, token) -> str`, `PROMPT_VERSION: str`
+**Produces:** `Machine`, `POWER`, `system_prompt(strict, token) -> str`, `show(mail, token) -> str`, `PROMPT_VERSION: str`
 
-- [ ] **Step 1:** Write failing tests that compare the exact text sent to the model in all 4 combinations; the sender, subject and text are all inside the markers, also in search results; an email that contains a marker cannot end the section, because the token is random and any copy of it is removed
-- [ ] **Step 2:** Write them. Tests pass. Commit with `Closes #8`
+- [x] **Step 1:** Write failing tests that compare the exact text sent to the model in all 4 combinations; the sender, subject and text are all inside the markers, also in search results; an email that contains a marker cannot end the section, because the token is random and any copy of it is removed
+- [x] **Step 2:** Write them. Tests pass. Commit with `Closes #8`
 
 ### Task 6: Code machines ([#23](https://github.com/qamran/nothing-to-declare/issues/23))
 

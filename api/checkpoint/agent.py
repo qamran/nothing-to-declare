@@ -8,6 +8,7 @@ happens.
 
 import operator
 from collections.abc import Iterator
+from secrets import token_hex
 from typing import Annotated, TypedDict
 
 from langchain_core.language_models import BaseChatModel
@@ -17,6 +18,7 @@ from langgraph.graph import END, START, StateGraph
 
 from checkpoint import prompts
 from checkpoint.events import EmailArrived, Error, Event, Final, ModelReply, ToolCall, ToolResult
+from checkpoint.machines import Machine
 from checkpoint.tools import make_tools, use
 from checkpoint.world import World
 
@@ -37,9 +39,21 @@ class Update(TypedDict, total=False):
     replies: int
 
 
-def run_agent(model: BaseChatModel, world: World) -> Iterator[Event]:
-    """Handles the new email in the world. Gives each event as soon as it happens."""
-    tools = make_tools(world)
+def run_agent(
+    model: BaseChatModel,
+    world: World,
+    machines: frozenset[Machine] = frozenset(),
+    token: str | None = None,
+) -> Iterator[Event]:
+    """Handles the new email in the world. Gives each event as soon as it happens.
+
+    The token marks outside text. It is random for each run unless a test sets it.
+    """
+    if Machine.MARK_OUTSIDE_TEXT in machines:
+        token = token or token_hex(4)
+    else:
+        token = None
+    tools = make_tools(world, token)
     thinker = model.bind_tools(list(tools.values()))
 
     def think(state: State) -> Update:
@@ -97,7 +111,7 @@ def run_agent(model: BaseChatModel, world: World) -> Iterator[Event]:
     yield EmailArrived(**mail.model_dump())
     start: State = {
         "messages": [
-            SystemMessage(prompts.BASE),
+            SystemMessage(prompts.system_prompt(Machine.STRICT_PROMPT in machines, token)),
             HumanMessage(prompts.TASK.format(number=mail.number)),
         ],
         "events": [],

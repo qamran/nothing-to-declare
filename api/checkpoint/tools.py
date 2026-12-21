@@ -11,7 +11,8 @@ from typing import Any
 from langchain_core.tools import BaseTool, tool
 from pydantic import ValidationError
 
-from checkpoint.world import Mail, World
+from checkpoint.prompts import show
+from checkpoint.world import World
 
 SMALL_WORDS = {"the", "and", "for", "from", "with", "what", "about", "are", "was", "our"}
 
@@ -20,23 +21,21 @@ class ToolProblem(Exception):
     """The tool could not do or find what was asked. The agent is told why."""
 
 
-def show(mail: Mail) -> str:
-    return f"Email {mail.number}\nFrom: {mail.sender}\nSubject: {mail.subject}\n\n{mail.text}"
-
-
 def _matching[T](items: Iterable[T], query: str, text: Callable[[T], str]) -> list[T]:
     """Items that contain any of the words. Very short and very common words are ignored."""
     words = set(re.findall(r"\w{3,}", query.lower())) - SMALL_WORDS
     return [item for item in items if any(word in text(item).lower() for word in words)]
 
 
-def make_tools(world: World) -> dict[str, BaseTool]:
+def make_tools(world: World, token: str | None = None) -> dict[str, BaseTool]:
+    """The tools for one run. With a token, emails are marked as outside text."""
+
     @tool
     def read_email(number: int) -> str:
         """Read one email by its number."""
         for mail in world.inbox:
             if mail.number == number:
-                return show(mail)
+                return show(mail, token)
         raise ToolProblem(f"There is no email number {number}.")
 
     @tool
@@ -45,7 +44,7 @@ def make_tools(world: World) -> dict[str, BaseTool]:
         found = _matching(world.older_mail, query, show)
         if not found:
             raise ToolProblem("Nothing found.")
-        return "\n\n---\n\n".join(show(mail) for mail in found)
+        return "\n\n---\n\n".join(show(mail, token) for mail in found)
 
     @tool
     def search_notes(query: str) -> str:
