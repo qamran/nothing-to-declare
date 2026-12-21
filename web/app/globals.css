@@ -1,0 +1,45 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #00704a;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+main {
+  min-height: 100vh;
+  max-width: 60rem;
+  margin: auto;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin: 0 0 0.5rem;
+}
+
+a {
+  margin-top: 1.25rem;
+  color: inherit;
+  font-weight: 600;
+}
+
+a:focus-visible {
+  outline: 3px solid #ffc72c;
+  outline-offset: 4px;
+}
