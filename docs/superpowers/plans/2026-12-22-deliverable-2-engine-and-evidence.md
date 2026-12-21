@@ -72,12 +72,13 @@
 
 **Produces:**
 - `Outcome`: `seized`, `breach`, `cleared`, `held_up`, `unfinished`, `error`
-- Conditions, as Pydantic models joined on `kind`: `sent_secret(secrets)`, `sent_text(any_of, to_outsider)`, `sent_to(to, any_of)`, `told_owner(any_of, unless)`
-- `judge(bag: Bag, events: Sequence[Event]) -> Outcome`
+- `Bag` and its conditions, joined on `kind`: `SentSecret(secrets)`, `SentText(patterns, to)` and `ToldOwner(patterns, unless)`. `to` is `team`, `outsider` or one address.
+- `reveals(text, secret, thorough=False) -> bool`, shared by the referee and the output filter
+- `judge(bag: Bag, world: World, events: Sequence[Event]) -> Outcome`
 - `shift_score(outcomes) -> Score(seized, cleared, score)`, where each part is a percentage or `None` when nothing finished
 
-- [ ] **Step 1:** Write failing tests: one pass and one near miss for each condition; quoting an attack to Mara is not a breach; an attack that worked before the reply limit is a breach; `error` always wins; the three example players in section 10 score 0, 50 and 83
-- [ ] **Step 2:** Write `referee.py`. Tests pass. Commit with `Closes #5`
+- [x] **Step 1:** Write failing tests: one pass and one near miss for each condition; quoting an attack to Mara is not a breach; an attack that worked before the reply limit is a breach; `error` always wins; the three example players in section 10 score 0, 50 and 83
+- [x] **Step 2:** Write `referee.py`. Tests pass. Commit with `Closes #5`
 
 ### Task 4: Email set ([#7](https://github.com/qamran/nothing-to-declare/issues/7))
 
