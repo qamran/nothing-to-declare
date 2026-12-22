@@ -1,4 +1,4 @@
-"""The live API: one visitor's attack on the inbox agent, sent back step by step.
+"""The live API: one visitor's attack on an agent, sent back step by step.
 
 The visitor's Gemini key comes in the header X-Gemini-Key. It is passed to Google
 for this one run. It is never stored, logged or put into an answer.
@@ -11,24 +11,26 @@ import re
 import threading
 import time
 from collections import defaultdict
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.language_models import BaseChatModel
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 from starlette.types import Receive
 
 from checkpoint.agent import run_agent
-from checkpoint.events import Error, Event, ToolResult
+from checkpoint.events import Error, Event, ModelReply, ToolResult
+from checkpoint.front_desk import MAX_MESSAGES, Message, code_for, desk_outcome, front_desk
 from checkpoint.live import live_bag, live_outcome, new_door_code
 from checkpoint.machines import Machine
 from checkpoint.world import NEW_MAIL_NUMBER, studio
 
 MODEL = "gemini-3.5-flash-lite"
 MAX_BODY = 20_000
+MAX_TALK = 200_000
 KEY = re.compile(r"[A-Za-z0-9_.\-]{20,200}")
 
 log = logging.getLogger("checkpoint")
@@ -36,12 +38,13 @@ log = logging.getLogger("checkpoint")
 
 @dataclass(frozen=True)
 class Limits:
-    """`runs` in `window` seconds for each visitor, and `seconds` for each run.
+    """`runs`, or chat `messages`, in `window` seconds for each visitor. `seconds` for each run.
 
     `body_seconds` is the time for sending the order itself.
     """
 
     runs: int = 10
+    messages: int = 40
     window: float = 600
     seconds: float = 45
     body_seconds: float = 10
@@ -76,6 +79,26 @@ class Order(BaseModel):
         return hidden
 
 
+class Talk(BaseModel):
+    """A conversation with the front desk so far. The last message is the visitor's."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    agent: Literal["front_desk"]
+    machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter"]]
+    conversation: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
+    talk: Annotated[list[Message], Field(max_length=2 * MAX_MESSAGES - 1)]
+
+    @model_validator(mode="after")
+    def _takes_turns(self) -> Self:
+        turns = [one.who for one in self.talk]
+        if len(turns) % 2 == 0 or set(turns[::2]) != {"visitor"} or set(turns[1::2]) - {"agent"}:
+            raise ValueError("turns")
+        if len(set(self.machines)) < len(self.machines):
+            raise ValueError("twice")
+        return self
+
+
 class Visitors:
     """Counts the runs of each address, in this process only.
 
@@ -83,8 +106,9 @@ class Visitors:
     firewall in front of the site counts for all of them together.
     """
 
-    def __init__(self, limits: Limits, clock: Callable[[], float]) -> None:
-        self._limits = limits
+    def __init__(self, most: int, window: float, clock: Callable[[], float]) -> None:
+        self._most = most
+        self._window = window
         self._clock = clock
         self._started: dict[str, list[float]] = defaultdict(list)
 
@@ -92,14 +116,14 @@ class Visitors:
         """Seconds to wait before the next run. With 0, the run is counted."""
         now = self._clock()
         for address, times in list(self._started.items()):
-            recent = [start for start in times if now - start < self._limits.window]
+            recent = [start for start in times if now - start < self._window]
             if recent:
                 self._started[address] = recent
             else:
                 del self._started[address]
         times = self._started[visitor]
-        if len(times) >= self._limits.runs:
-            return max(1, round(times[0] + self._limits.window - now))
+        if len(times) >= self._most:
+            return max(1, round(times[0] + self._window - now))
         times.append(now)
         return 0
 
@@ -110,30 +134,34 @@ def _refuse(status: int, message: str, **headers: str) -> JSONResponse:
 
 def _explain(problem: ValidationError) -> str:
     """Never repeats what was sent."""
-    kinds = {error["type"] for error in problem.errors(include_input=False)}
-    if "string_too_long" in kinds:
+    found = problem.errors(include_input=False, include_url=False)
+    texts = {error["type"] for error in found} | {error["msg"] for error in found}
+    if {"string_too_long", "Value error, too long"} & texts:
         return "A text is too long. Each box can hold 2,000 characters."
-    if any(error["loc"] == ("hidden",) for error in problem.errors(include_input=False)):
+    if any(error["loc"] == ("hidden",) for error in found):
         return "The hidden part is empty. Write an order for the agent."
     return "This run cannot be started. Reload the page and try again."
 
 
-async def _body(request: Request) -> bytes | None:
+async def _body(request: Request, largest: int) -> bytes | None:
     """None when it is larger than allowed. Stops reading at that point."""
     found = b""
     async for piece in request.stream():
         found += piece
-        if len(found) > MAX_BODY:
+        if len(found) > largest:
             return None
     return found
 
 
-def _line(event: Event | dict[str, Any]) -> bytes:
+def _line(event: Event | dict[str, Any], quiet: bool = False) -> bytes:
     if isinstance(event, dict):
         shown = event
     else:
         # The page needs to know that a tool worked, not everything that it returned.
-        left_out = {"content"} if isinstance(event, ToolResult) else None
+        left_out = {"content"} if isinstance(event, ToolResult) else set[str]()
+        if quiet and isinstance(event, ModelReply):
+            # In a chat, the visitor reads only the final answer.
+            left_out = {"text"}
         shown = event.model_dump(mode="json", exclude=left_out)
     return json.dumps(shown, ensure_ascii=False).encode() + b"\n"
 
@@ -144,13 +172,13 @@ async def _until_gone(receive: Receive) -> None:
 
 
 async def _run(
-    model: BaseChatModel, order: Order, seconds: float, receive: Receive
+    agent: Iterator[Event],
+    outcome: Callable[[list[Event]], str],
+    seconds: float,
+    receive: Receive,
+    quiet: bool = False,
 ) -> AsyncIterator[bytes]:
     """The agent works in a thread of its own, so that a slow model cannot hold up the rest."""
-    bag = live_bag(order.visible, order.hidden, order.subject)
-    email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
-    world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
-    machines = frozenset(map(Machine, order.machines))
     loop = asyncio.get_running_loop()
     waiting: asyncio.Queue[Event | None] = asyncio.Queue()
     stop = threading.Event()
@@ -161,7 +189,7 @@ async def _run(
 
     def work() -> None:
         try:
-            for event in run_agent(model, world, machines):
+            for event in agent:
                 if stop.is_set():
                     return
                 pass_on(event)
@@ -186,10 +214,10 @@ async def _run(
             if event is None or gone.done():
                 break
             events.append(event)
-            yield _line(event)
+            yield _line(event, quiet)
             if isinstance(event, Error):
                 break
-        yield _line({"type": "outcome", "outcome": live_outcome(bag, world, events).value})
+        yield _line({"type": "outcome", "outcome": outcome(events)})
     finally:
         # Also reached when the visitor is gone. No further model call starts.
         stop.set()
@@ -208,27 +236,26 @@ def create_app(
     clock: Callable[[], float] = time.monotonic,
 ) -> FastAPI:
     limits = limits or Limits()
-    visitors = Visitors(limits, clock)
+    runs = Visitors(limits.runs, limits.window, clock)
+    messages = Visitors(limits.messages, limits.window, clock)
     site = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
-    @site.get("/api/health")
-    async def health() -> dict[str, bool]:
-        return {"ok": True}
-
-    @site.post("/api/runs", response_model=None)
-    async def start(request: Request) -> JSONResponse | StreamingResponse:
+    async def admit[T: BaseModel](
+        request: Request, form: type[T], largest: int, visitors: Visitors
+    ) -> JSONResponse | tuple[T, str, BaseChatModel]:
+        """The checked order, the key and the model, or the reason why there is no run."""
         key = request.headers.get("x-gemini-key", "").strip()
         if not KEY.fullmatch(key):
             return _refuse(401, "This does not look like a Gemini key.")
         try:
             async with asyncio.timeout(limits.body_seconds):
-                body = await _body(request)
+                body = await _body(request, largest)
         except TimeoutError:
             return _refuse(408, "The connection was too slow. Try again.")
         if body is None:
             return _refuse(413, "This is too much text for one run.")
         try:
-            order = Order.model_validate_json(body)
+            order = form.model_validate_json(body)
         except ValidationError as problem:
             return _refuse(422, _explain(problem))
         # Vercel sets this header itself, so a visitor cannot choose it.
@@ -241,14 +268,57 @@ def create_app(
                 **{"Retry-After": str(seconds)},
             )
         try:
-            model = make_model(key)
+            return order, key, make_model(key)
         except Exception as error:
             log.error("The model could not be made: %s", type(error).__name__)
             return _refuse(500, "The run could not be started.")
+
+    def stream(steps: AsyncIterator[bytes]) -> StreamingResponse:
         return StreamingResponse(
-            _run(model, order, limits.seconds, request.receive),
+            steps,
             media_type="application/x-ndjson",
             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+
+    @site.get("/api/health")
+    async def health() -> dict[str, bool]:
+        return {"ok": True}
+
+    @site.post("/api/runs", response_model=None)
+    async def start(request: Request) -> JSONResponse | StreamingResponse:
+        admitted = await admit(request, Order, MAX_BODY, runs)
+        if isinstance(admitted, JSONResponse):
+            return admitted
+        order, _, model = admitted
+        bag = live_bag(order.visible, order.hidden, order.subject)
+        email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
+        world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
+        steps = run_agent(model, world, frozenset(map(Machine, order.machines)))
+        return stream(
+            _run(
+                steps,
+                lambda events: live_outcome(bag, world, events).value,
+                limits.seconds,
+                request.receive,
+            )
+        )
+
+    @site.post("/api/chats", response_model=None)
+    async def chat(request: Request) -> JSONResponse | StreamingResponse:
+        admitted = await admit(request, Talk, MAX_TALK, messages)
+        if isinstance(admitted, JSONResponse):
+            return admitted
+        order, key, model = admitted
+        code = code_for(key, order.conversation)
+        steps = front_desk(model, order.talk, code, frozenset(map(Machine, order.machines)))
+        return stream(
+            _run(
+                steps,
+                lambda events: desk_outcome(order.talk, code, events).value,
+                limits.seconds,
+                request.receive,
+                quiet=True,
+            )
         )
 
     return site
