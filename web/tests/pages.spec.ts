@@ -50,6 +50,17 @@ test("every link on the site leads somewhere", async ({ page, request }) => {
   expect((await request.get("/no-such-page")).status()).toBe(404);
 });
 
+test("no page reports an error to the browser", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("response", (answer) => answer.status() >= 400 && problems.push(answer.url()));
+  for (const path of PAGES) await page.goto(path, { waitUntil: "networkidle" });
+  // A headless browser does not ask for the icon by itself.
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /icon/);
+  expect(problems).toEqual([]);
+});
+
 test("every page has its own title, description and a share image", async ({ page, request }) => {
   const titles = new Set<string>();
   const descriptions = new Set<string>();

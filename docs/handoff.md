@@ -14,7 +14,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. Its draft pull request is [#38](https://github.com/qamran/nothing-to-declare/pull/38). The code has been reviewed once, before the recording, and the findings are fixed.
 
-**Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
+**Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. Everything in its [plan](superpowers/plans/2026-12-22-deliverable-3-inspector-mode.md) up to task 6 is built and tested with an invented night. When all runs exist, `uv run python -m evals.export` writes the real nights to `web/public/nights`, and three skipped browser tests start to compare them with the game. The menu in `web/components/room.tsx` then needs a link to the results page. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
 ## What to do next
 

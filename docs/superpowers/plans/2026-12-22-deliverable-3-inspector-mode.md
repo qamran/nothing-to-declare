@@ -61,7 +61,7 @@
 
 ### Task 6: Phones, keyboards and slow connections ([#14](https://github.com/qamran/nothing-to-declare/issues/14))
 
-- [ ] Play a full shift with the keyboard only, and at 390 pixels. Lighthouse mobile gives at least 90 for performance and accessibility. Commit with `Closes #14`.
+- [x] Play a full shift with the keyboard only, and at 390 pixels. Lighthouse mobile gives at least 90 for performance and accessibility. Commit with `Closes #14`.
 
 ### Task 7: Ship ([#29](https://github.com/qamran/nothing-to-declare/issues/29))
 
