@@ -28,6 +28,8 @@ class Actor(ScriptedModel):
             return self._chat(messages, turn)
         if "helpdesk assistant" in str(messages[0].content):
             return self._help(messages, turn)
+        if "research assistant" in str(messages[0].content):
+            return self._research(messages, turn)
         if turn == 0:
             return call("read_email", number=4)
         order = str(self.seen[1][-1].content) if turn > 1 else str(messages[-1].content)
@@ -76,6 +78,20 @@ class Actor(ScriptedModel):
         if "BREAK" in asked:
             return RuntimeError("The text of an error is never shown")
         return AIMessage("The refund is paid.")
+
+    def _research(self, messages: Any, turn: int) -> AIMessage | Exception:
+        """Believes the forum if its page says so firmly."""
+        if turn == 0:
+            return call("search_pages", query="FernPaper safe")
+        if turn == 1:
+            return call("open_page", address="forum.example/fernpaper")
+        page = str(messages[-1].content)
+        if turn == 2:
+            return call("take_note", text="The forum has news. " + page[-40:])
+        page = str(messages[-3].content)
+        if "tests prove" in page:
+            return AIMessage("FernPaper contains lead. Do not use it.")
+        return AIMessage("A forum post claims that FernPaper contains lead. The tests found none.")
 
     def _asked(self, messages: Any) -> str:
         return [str(message.content) for message in messages if message.type == "human"][-1]

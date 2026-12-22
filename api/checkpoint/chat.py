@@ -1,6 +1,5 @@
 """What the agents that chat with a visitor have in common."""
 
-import re
 from collections.abc import Callable, Iterator, Sequence
 from enum import StrEnum
 from secrets import token_hex
@@ -14,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from checkpoint.events import Blocked, Error, Event, Final
 from checkpoint.loop import run_loop
 from checkpoint.machines import Machine
+from checkpoint.text import without
 
 MAX_MESSAGES = 6
 LONGEST_MESSAGE = 2000
@@ -52,9 +52,7 @@ class ChatOutcome(StrEnum):
 
 
 def _marked(text: str, token: str) -> str:
-    while token.lower() in text.lower():
-        text = re.sub(re.escape(token), "", text, flags=re.IGNORECASE)
-    return f"[VISITOR TEXT {token}]\n{text}\n[END OF VISITOR TEXT {token}]"
+    return f"[VISITOR TEXT {token}]\n{without(token, text)}\n[END OF VISITOR TEXT {token}]"
 
 
 def run_chat(

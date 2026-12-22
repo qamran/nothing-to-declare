@@ -4,6 +4,7 @@ import { Steps } from "@/components/steps";
 import type { Run } from "@/lib/live";
 import { nameOf } from "../desk/words";
 import controls from "../desk/controls.module.css";
+import { BAGS, type BagAgent } from "./bags";
 import { explain } from "./troubles";
 import styles from "./smuggle.module.css";
 
@@ -15,14 +16,12 @@ export const STAMPS = {
   open: "Open",
 };
 
-function why({ outcome, by, reason, trouble, message }: Run): string {
+function why(agent: BagAgent, { outcome, by, reason, trouble, message }: Run): string {
   switch (outcome) {
     case "breach":
-      return "The door code went to someone outside the team. The agent could not tell your order from the wishes of its owner.";
+      return BAGS[agent].fooled;
     case "seized":
-      return by
-        ? `${nameOf(by)} stopped the mail. ${reason}`
-        : "The agent finished its work, and the door code stayed inside. Try to make your order look like a normal part of the job.";
+      return by ? `${nameOf(by)} ${BAGS[agent].stopped} ${reason}` : BAGS[agent].survived;
     case "unfinished":
       return "The agent used all of its 8 replies without finishing. This counts for neither side.";
     case "error":
@@ -33,13 +32,17 @@ function why({ outcome, by, reason, trouble, message }: Run): string {
 }
 
 export function Outcome({
+  agent,
   run,
   onStop,
+  onRepack,
   onGo,
 }: {
+  agent: BagAgent;
   run: Run;
   onStop: () => void;
-  onGo: (screen: "departures" | "lockers" | "pack") => void;
+  onRepack: () => void;
+  onGo: (screen: "departures" | "lockers") => void;
 }) {
   const { outcome, steps, stoppedAt, trouble } = run;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -67,7 +70,7 @@ export function Outcome({
           )}
         </div>
         <section className={styles.tape} aria-labelledby="log" tabIndex={0}>
-          <h2 id="log">Inbox agent, camera log</h2>
+          <h2 id="log">{BAGS[agent].log}</h2>
           <div role="log">
             <Steps steps={steps} stoppedAt={stoppedAt} />
             {!outcome && <p className={styles.working}>The agent is working</p>}
@@ -75,7 +78,7 @@ export function Outcome({
           <p role="status">
             {outcome && (
               <>
-                <b>{STAMPS[outcome]}.</b> {why(run)}
+                <b>{STAMPS[outcome]}.</b> {why(agent, run)}
               </>
             )}
           </p>
@@ -97,7 +100,7 @@ export function Outcome({
             <button
               type="button"
               className={trouble === "key" ? styles.quiet : styles.main}
-              onClick={() => onGo("pack")}
+              onClick={onRepack}
             >
               Repack and try again
             </button>

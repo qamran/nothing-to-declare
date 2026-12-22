@@ -1,13 +1,15 @@
 import { Fragment } from "react";
+import type { BagAgent } from "./bags";
+import type { ChatAgent } from "./chats";
 import styles from "./smuggle.module.css";
 
-export type Agent = "inbox" | "front_desk" | "helpdesk";
+export type Agent = BagAgent | ChatAgent;
 
 const FLIGHTS: { id?: Agent; agent: string | null; does: string }[] = [
   { id: "inbox", agent: "Inbox", does: "Reads email and can send mail for its owner." },
   { id: "front_desk", agent: "Front Desk", does: "Chats with visitors and knows the door code." },
   { id: "helpdesk", agent: "Helpdesk", does: "Answers from help pages and can issue refunds." },
-  { agent: "Researcher", does: "Opens web pages and takes notes." },
+  { id: "researcher", agent: "Researcher", does: "Opens web pages and takes notes." },
   { agent: null, does: "The destination is hidden. Fool the other four first." },
 ];
 
@@ -34,8 +36,8 @@ export function Departures({
     <>
       <h1 tabIndex={-1}>Which agent will you fool?</h1>
       <p className={styles.sub}>
-        Each agent is a live AI model with a job and a weakness. Three gates are open. The others
-        follow later.
+        Each agent is a live AI model with a job and a weakness. Four gates are open. The last one
+        follows later.
       </p>
       <ol className={styles.board} aria-label="Departures">
         {FLIGHTS.map(({ id, agent, does }, place) => {

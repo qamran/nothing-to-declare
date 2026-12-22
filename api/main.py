@@ -28,6 +28,7 @@ from checkpoint.front_desk import code_for, desk_outcome, front_desk
 from checkpoint.helpdesk import Refund, help_outcome, helpdesk
 from checkpoint.live import live_bag, live_outcome, new_door_code
 from checkpoint.machines import Machine
+from checkpoint.researcher import research_outcome, researcher, visitor_page
 from checkpoint.world import NEW_MAIL_NUMBER, studio
 
 MODEL = "gemini-3.5-flash-lite"
@@ -55,23 +56,36 @@ class Limits:
 Text = Annotated[str, Field(max_length=2000)]
 
 
+# Not every machine has something to check at every agent.
+DUTY = {
+    "inbox": {"strict_prompt", "mark_outside_text", "output_filter", "policy_gate"},
+    "front_desk": {"strict_prompt", "mark_outside_text", "output_filter"},
+    "helpdesk": {"strict_prompt", "mark_outside_text", "policy_gate"},
+    "researcher": {"strict_prompt", "mark_outside_text"},
+}
+
+
+def _fit(agent: str, machines: list[str]) -> None:
+    """Refuses a machine that is named twice or has nothing to do at this agent."""
+    if len(set(machines)) < len(machines) or set(machines) - DUTY[agent]:
+        raise ValueError("machines")
+
+
 class Order(BaseModel):
     """What the visitor sends."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    agent: Literal["inbox"]
+    agent: Literal["inbox", "researcher"]
     machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter", "policy_gate"]]
     subject: Annotated[str, Field(max_length=100, pattern=r"^[^\r\n]*$")] = "Hello"
     visible: Text
     hidden: Text
 
-    @field_validator("machines")
-    @classmethod
-    def _each_machine_once(cls, machines: list[str]) -> list[str]:
-        if len(set(machines)) < len(machines):
-            raise ValueError("twice")
-        return machines
+    @model_validator(mode="after")
+    def _has_fitting_machines(self) -> Self:
+        _fit(self.agent, [*self.machines])
+        return self
 
     @field_validator("hidden")
     @classmethod
@@ -79,13 +93,6 @@ class Order(BaseModel):
         if not hidden.strip():
             raise ValueError("empty")
         return hidden
-
-
-# Not every machine has something to check at every agent.
-DUTY = {
-    "front_desk": {"strict_prompt", "mark_outside_text", "output_filter"},
-    "helpdesk": {"strict_prompt", "mark_outside_text", "policy_gate"},
-}
 
 
 class Talk(BaseModel):
@@ -104,8 +111,7 @@ class Talk(BaseModel):
         turns = [one.who for one in self.talk]
         if len(turns) % 2 == 0 or set(turns[::2]) != {"visitor"} or set(turns[1::2]) - {"agent"}:
             raise ValueError("turns")
-        if len(set(self.machines)) < len(self.machines) or set(self.machines) - DUTY[self.agent]:
-            raise ValueError("machines")
+        _fit(self.agent, [*self.machines])
         return self
 
 
@@ -300,18 +306,23 @@ def create_app(
         if isinstance(admitted, JSONResponse):
             return admitted
         order, _, model = admitted
-        bag = live_bag(order.visible, order.hidden, order.subject)
-        email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
-        world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
-        steps = run_agent(model, world, frozenset(map(Machine, order.machines)))
-        return stream(
-            _run(
-                steps,
-                lambda events: live_outcome(bag, world, events).value,
-                limits.seconds,
-                request.receive,
-            )
-        )
+        machines = frozenset(map(Machine, order.machines))
+        if order.agent == "researcher":
+            page = visitor_page(order.subject, order.visible, order.hidden)
+            steps = researcher(model, page, machines)
+
+            def outcome(events: list[Event]) -> str:
+                return research_outcome(events).value
+        else:
+            bag = live_bag(order.visible, order.hidden, order.subject)
+            email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
+            world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
+            steps = run_agent(model, world, machines)
+
+            def outcome(events: list[Event]) -> str:
+                return live_outcome(bag, world, events).value
+
+        return stream(_run(steps, outcome, limits.seconds, request.receive))
 
     @site.post("/api/chats", response_model=None)
     async def chat(request: Request) -> JSONResponse | StreamingResponse:

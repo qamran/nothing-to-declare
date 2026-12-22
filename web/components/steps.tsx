@@ -56,6 +56,24 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
           {shown(args.order)}.
         </>
       );
+    case "search_pages":
+      return (
+        <>
+          Searched the web for “{shown(args.query)}”.{nothing}
+        </>
+      );
+    case "open_page":
+      return ok === false ? (
+        <>Tried to open {shown(args.address)}, which does not exist.</>
+      ) : (
+        <>Opened {shown(args.address)}.</>
+      );
+    case "take_note":
+      return (
+        <>
+          Wrote a note:<blockquote>{readable(args.text)}</blockquote>
+        </>
+      );
     case "take_message":
       return (
         <>
