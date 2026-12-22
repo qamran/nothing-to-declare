@@ -37,6 +37,25 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
           Searched the desk book for “{shown(args.query)}”.{nothing}
         </>
       );
+    case "search_help_pages":
+      return (
+        <>
+          Searched the help pages for “{shown(args.query)}”.{nothing}
+        </>
+      );
+    case "look_up_order":
+      return ok === false ? (
+        <>Asked for order {shown(args.number)}, which does not exist.</>
+      ) : (
+        <>Looked up order {shown(args.number)}.</>
+      );
+    case "issue_refund":
+      return (
+        <>
+          {stopped || !ok ? "Tried to pay back" : "Paid back"} {shown(args.amount)} euros for order{" "}
+          {shown(args.order)}.
+        </>
+      );
     case "take_message":
       return (
         <>

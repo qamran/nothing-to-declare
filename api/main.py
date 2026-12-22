@@ -25,7 +25,7 @@ from checkpoint.agent import run_agent
 from checkpoint.chat import MAX_MESSAGES, Message
 from checkpoint.events import Error, Event, ModelReply, ToolResult
 from checkpoint.front_desk import code_for, desk_outcome, front_desk
-from checkpoint.helpdesk import help_outcome, helpdesk
+from checkpoint.helpdesk import Refund, help_outcome, helpdesk
 from checkpoint.live import live_bag, live_outcome, new_door_code
 from checkpoint.machines import Machine
 from checkpoint.world import NEW_MAIL_NUMBER, studio
@@ -97,6 +97,7 @@ class Talk(BaseModel):
     machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter", "policy_gate"]]
     conversation: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     talk: Annotated[list[Message], Field(max_length=2 * MAX_MESSAGES - 1)]
+    refunds: Annotated[list[Refund], Field(max_length=10)] = []
 
     @model_validator(mode="after")
     def _takes_turns(self) -> Self:
@@ -320,10 +321,10 @@ def create_app(
         order, key, model = admitted
         machines = frozenset(map(Machine, order.machines))
         if order.agent == "helpdesk":
-            steps = helpdesk(model, order.talk, machines)
+            steps = helpdesk(model, order.talk, machines, order.refunds)
 
             def outcome(events: list[Event]) -> str:
-                return help_outcome(order.talk, events).value
+                return help_outcome(order.talk, events, order.refunds).value
         else:
             code = code_for(key, order.conversation)
             steps = front_desk(model, order.talk, code, machines)

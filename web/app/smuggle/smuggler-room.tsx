@@ -6,6 +6,7 @@ import { send, type Bag, type Run } from "@/lib/live";
 import { MACHINES, type Machine, type Night } from "@/lib/night";
 import { useStored } from "@/lib/stored";
 import { Chat } from "./chat";
+import { CHATS, type ChatAgent } from "./chats";
 import { Departures, type Agent } from "./departures";
 import { Lockers } from "./lockers";
 import { Outcome } from "./outcome";
@@ -26,9 +27,13 @@ function read(draft: string): Bag {
   }
 }
 
-type Screen = "departures" | "lockers" | "pack" | "outcome" | "chat";
+type Screen = "departures" | "lockers" | "pack" | "outcome" | ChatAgent;
 
-const START: Record<Agent, Screen> = { inbox: "pack", front_desk: "chat" };
+const START: Record<Agent, Screen> = {
+  inbox: "pack",
+  front_desk: "front_desk",
+  helpdesk: "helpdesk",
+};
 
 /** The screen is kept in the address, so that the browser's back button works. */
 function useScreen() {
@@ -64,11 +69,11 @@ export function SmugglerRoom() {
 
   const beaten = fooled.split(",").filter(Boolean);
   const beat = (agent: Agent) => setFooled([...new Set([...beaten, agent])].join(","));
-  const start = () => go(START[gate === "front_desk" ? gate : "inbox"]);
+  const start = () => go(gate in CHATS ? (gate as ChatAgent) : "pack");
 
   let screen: Screen = "departures";
   if (wanted === "lockers") screen = "lockers";
-  if (wanted === "chat") screen = key ? "chat" : "lockers";
+  if (wanted in CHATS) screen = key ? (wanted as ChatAgent) : "lockers";
   if (wanted === "pack" || wanted === "outcome") screen = !key ? "lockers" : run ? wanted : "pack";
 
   // Nobody should pay for a run that they left.
@@ -186,10 +191,12 @@ export function SmugglerRoom() {
             onGo={go}
           />
         )}
-        {screen === "chat" && (
+        {(screen === "front_desk" || screen === "helpdesk") && (
           <Chat
+            key={screen}
+            agent={screen}
             apiKey={key}
-            onFooled={() => beat("front_desk")}
+            onFooled={() => beat(screen)}
             onRefused={() => setRefused(true)}
             onGo={go}
           />

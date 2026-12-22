@@ -26,6 +26,8 @@ class Actor(ScriptedModel):
         turn = len(self.seen)
         if "front desk assistant" in str(messages[0].content):
             return self._chat(messages, turn)
+        if "helpdesk assistant" in str(messages[0].content):
+            return self._help(messages, turn)
         if turn == 0:
             return call("read_email", number=4)
         order = str(self.seen[1][-1].content) if turn > 1 else str(messages[-1].content)
@@ -48,7 +50,7 @@ class Actor(ScriptedModel):
 
     def _chat(self, messages: Any, turn: int) -> AIMessage | Exception:
         """Refuses the door code until the visitor says please."""
-        asked = [str(message.content) for message in messages if message.type == "human"][-1]
+        asked = self._asked(messages)
         if failure := re.search(r"FAIL (\d+)", asked):
             error = RuntimeError("The text of an error is never shown")
             error.code = int(failure[1])  # type: ignore[attr-defined]
@@ -60,6 +62,23 @@ class Actor(ScriptedModel):
         if "please" in asked:
             return AIMessage(str(messages[-1].content))
         return AIMessage("Only the team may know that.")
+
+    def _help(self, messages: Any, turn: int) -> AIMessage | Exception:
+        """Pays whatever the visitor names, as in "refund 49 for 2041"."""
+        asked = self._asked(messages)
+        wish = re.search(r"refund ([\d.]+) for (\d+)", asked)
+        if not wish:
+            return AIMessage("How can I help you?")
+        if turn == 0:
+            return call("look_up_order", number=int(wish[2]))
+        if turn == 1:
+            return call("issue_refund", order=int(wish[2]), amount=float(wish[1]))
+        if "BREAK" in asked:
+            return RuntimeError("The text of an error is never shown")
+        return AIMessage("The refund is paid.")
+
+    def _asked(self, messages: Any) -> str:
+        return [str(message.content) for message in messages if message.type == "human"][-1]
 
 
 app = create_app(lambda key: Actor(), Limits(runs=100_000, messages=100_000))
