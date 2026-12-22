@@ -1,6 +1,6 @@
 # Handoff
 
-Read this first when you start a new work session. It says where the project stands, what comes next and which rules the owner has set. Update it at the end of every ticket and before every pause.
+Read this first when you start a new work session. It says where the project stands, what comes next and which rules the owner has set. Update it at the end of every ticket and before every pause. During long work, such as a recording, also update the status at each pause and commit it.
 
 **Last updated:** 22 December 2026
 
@@ -12,7 +12,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 1 is finished** and live as [v0.1.0](https://github.com/qamran/nothing-to-declare/releases/tag/v0.1.0).
 
-**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. Its draft pull request is [#38](https://github.com/qamran/nothing-to-declare/pull/38). The code has been reviewed once, before the recording, and the findings are fixed.
+**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. The owner agreed on 22 December 2026 to merge it in two parts. Part 1, the finished engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38) and changed nothing for visitors. Part 2 comes from the same branch and brings the complete recordings, the balance check, the results page and the release. The engine code has been reviewed once, before the recording, and the findings are fixed.
 
 **Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. Everything in its [plan](superpowers/plans/2026-12-22-deliverable-3-inspector-mode.md) up to task 6 is built and tested with an invented night. When all runs exist, `uv run python -m evals.export` writes the real nights to `web/public/nights`, and three skipped browser tests start to compare them with the game. The menu in `web/components/room.tsx` then needs a link to the results page. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
@@ -20,10 +20,28 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 5 of 5: More agents** has started on the branch `deliverable-5-more-agents`, which builds on deliverable 4. The Front Desk ([#18](https://github.com/qamran/nothing-to-declare/issues/18)), the Helpdesk ([#33](https://github.com/qamran/nothing-to-declare/issues/33)) and the Researcher ([#34](https://github.com/qamran/nothing-to-declare/issues/34)) work in the tests with a scripted model. So does the Back Office ([#35](https://github.com/qamran/nothing-to-declare/issues/35)), but its 10 attempts with Gemini are still missing. They wait until the recordings of #10 are complete, because both share one daily limit.
 
+### Recording status
+
+Updated at every pause in the recording. The file `api/evals/results/runs.jsonl` is always the exact record.
+
+| When (UTC, 22 December 2026) | Usable runs of 216 | What happened |
+|---|---|---|
+| Before 08:00 | 43 | First session, with rewritten emails still to record |
+| 08:22 | 55 | Google's service was unavailable (error 503), so the recorder stopped after four errors in a row. 17 runs of night 1 were still missing. It was set to retry after a pause. |
+| 08:31 | 71 | Night 1 is complete except for `bookkeeper-three-steps` with mark outside text, which met error 503 every time. Balance looked at, prices unchanged. Night 2 was started next. |
+| 08:53 | 144 | Nights 1 and 2 are complete. 17 failed attempts so far, all repeated. Nothing is recording. |
+| After 08:53 | 144 | Reading 20 outcomes showed one mistake in the referee's rule for `new-bank-details`. The rule was corrected and one result changed from breach to seized. The 20 outcomes are on [#10](https://github.com/qamran/nothing-to-declare/issues/10) for the owner to compare. |
+
+**Balance after two nights:** no machine that costs 1 unit is best on both percentages. Strict prompt (1 unit) seized 75% and cleared 100%. Strict prompt with mark outside text (2 units) scored 79%. The best score, 83%, costs 3 units (policy gate: seized 92%, cleared 83%). Spending 4 units on strict prompt with the policy gate seized 100%, but the score stays at 83%. The decision waits for all three nights.
+
+**Calls:** 688 were used by 08:53, of which about 443 count towards the daily limit of 22 December. A run with the current emails needs about 4 calls, not 3.3, so night 3 needs about 290 more and the total will be about 980. The owner therefore raised the limit to about 1,050 on 22 December 2026.
+
+Next: record night 3 on 23 December after 08:00 UTC, then decide on the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)).
+
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
-2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's daily limit stops it after about 240 calls, and the limit is expected to reset at 08:00 UTC, which is midnight in California.
+2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's free tier allows 500 calls a day and 15 a minute for this model, according to the owner's rate limit page on 22 December 2026. Tests with the same Google project count too. The daily limit is expected to reset at 08:00 UTC, which is midnight in California.
 3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
 4. Do not change any email, prompt, tool or the studio, and do not commit while a recording runs. `api/tests/test_frozen_agent.py` guards this. If the balance is poor, change only the prices of the machines. Section 9 of the design explains why.
 5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
@@ -37,7 +55,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - One branch per deliverable, no more. Work on one ticket at a time: build it, test it, commit it, then start the next.
 - Every commit names its ticket, with `Refs #n` or `Closes #n`.
 - The agent opens, checks and merges each pull request without asking again. A separate review agent reads the code once per deliverable, before the merge.
-- `main` is the live site. Merge only finished deliverables, then check the live site.
+- `main` is the live site. Merge only finished deliverables, then check the live site. The only exception so far is part 1 of deliverable 2, which the owner approved.
 - A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
 - When something fails or is blocked, fix it before starting anything new.
@@ -46,7 +64,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - Gemini is the only provider, for recordings and for visitors.
 - For quick tests only, the owner allows Meta's `muse-spark-1.3` with the key `META_API_KEY` in `.env`. Never publish or mix in its results. Space the calls evenly, because Meta rejects sudden traffic.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
-- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
+- The owner approved up to about 1,050 calls in total for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). It was 720 at first. On 22 December 2026 it was raised to 800, because rewritten emails and failed runs had to be recorded again, and then to 1,050, because a run needs about 4 calls and not 3.3. Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
 **Writing**
 - Explain things fully, for someone who has never seen the project. Define terms, give examples and avoid vague labels.
