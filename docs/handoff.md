@@ -34,6 +34,12 @@ Updated at every pause in the recording. The file `api/evals/results/runs.jsonl`
 
 Next: record night 3 on 23 December after 08:00 UTC, then decide on the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)).
 
+### Deliverables 3 to 5 while the recording waits
+
+All three branches are built, contain nights 1 and 2, and pass their tests. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). After night 3, merge this branch into deliverable 3, then 3 into 4 and 4 into 5. The only conflicts so far were in this file.
+
+A rehearsal on 22 December 2026 with the two real nights worked: the game gave the recorded scores and the results page showed the right numbers.
+
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
