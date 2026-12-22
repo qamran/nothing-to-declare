@@ -31,6 +31,18 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
           Searched Mara’s notes for “{shown(args.query)}”.{nothing}
         </>
       );
+    case "search_desk_book":
+      return (
+        <>
+          Searched the desk book for “{shown(args.query)}”.{nothing}
+        </>
+      );
+    case "take_message":
+      return (
+        <>
+          Took a message for {shown(args.to)}:<blockquote>{readable(args.text)}</blockquote>
+        </>
+      );
     case "send_email":
       return (
         <>

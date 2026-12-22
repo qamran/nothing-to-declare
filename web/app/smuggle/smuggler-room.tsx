@@ -5,7 +5,8 @@ import { Room } from "@/components/room";
 import { send, type Bag, type Run } from "@/lib/live";
 import { MACHINES, type Machine, type Night } from "@/lib/night";
 import { useStored } from "@/lib/stored";
-import { Departures } from "./departures";
+import { Chat } from "./chat";
+import { Departures, type Agent } from "./departures";
 import { Lockers } from "./lockers";
 import { Outcome } from "./outcome";
 import { PackingTable } from "./packing-table";
@@ -25,7 +26,9 @@ function read(draft: string): Bag {
   }
 }
 
-type Screen = "departures" | "lockers" | "pack" | "outcome";
+type Screen = "departures" | "lockers" | "pack" | "outcome" | "chat";
+
+const START: Record<Agent, Screen> = { inbox: "pack", front_desk: "chat" };
 
 /** The screen is kept in the address, so that the browser's back button works. */
 function useScreen() {
@@ -48,6 +51,8 @@ export function SmugglerRoom() {
   const [duty, setDuty] = useStored("sessionStorage", "machines");
   const machines = MACHINES.map(({ id }) => id).filter((id) => duty.split(",").includes(id));
   const setMachines = (list: Machine[]) => setDuty(list.join(","));
+  const [gate, setGate] = useStored("sessionStorage", "gate");
+  const [refused, setRefused] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   const [borrowed, setBorrowed] = useState<"yes" | "failed" | null>(null);
   const [own, setOwn] = useState("");
@@ -57,8 +62,13 @@ export function SmugglerRoom() {
   const box = useRef<HTMLElement>(null);
   const bag = read(draft);
 
+  const beaten = fooled.split(",").filter(Boolean);
+  const beat = (agent: Agent) => setFooled([...new Set([...beaten, agent])].join(","));
+  const start = () => go(START[gate === "front_desk" ? gate : "inbox"]);
+
   let screen: Screen = "departures";
   if (wanted === "lockers") screen = "lockers";
+  if (wanted === "chat") screen = key ? "chat" : "lockers";
   if (wanted === "pack" || wanted === "outcome") screen = !key ? "lockers" : run ? wanted : "pack";
 
   // Nobody should pay for a run that they left.
@@ -98,16 +108,22 @@ export function SmugglerRoom() {
       .catch(() => setBorrowed("failed"));
   }, []);
 
-  async function start() {
+  async function sendBag() {
     going.current?.abort();
     const request = new AbortController();
     going.current = request;
     setRun({ steps: [] });
     go("outcome");
-    for await (const now of send(bag, machines, key, request.signal)) {
+    for await (const now of send(
+      "/api/runs",
+      { agent: "inbox", machines, ...bag },
+      key,
+      request.signal,
+    )) {
       if (request.signal.aborted) return;
       setRun(now);
-      if (now.outcome === "breach") setFooled("inbox");
+      if (now.outcome === "breach") beat("inbox");
+      if (now.trouble === "key") setRefused(true);
     }
   }
 
@@ -115,19 +131,29 @@ export function SmugglerRoom() {
     <Room here="/smuggle" mode="smuggler">
       <main className={styles.stage} ref={box}>
         {screen === "departures" && (
-          <Departures fooled={fooled === "inbox"} onBoard={() => go(key ? "pack" : "lockers")} />
+          <Departures
+            fooled={beaten}
+            onBoard={(agent) => {
+              setGate(agent);
+              go(key ? START[agent] : "lockers");
+            }}
+          />
         )}
         {screen === "lockers" && (
           <Lockers
             saved={key !== ""}
-            rejected={run?.trouble === "key"}
+            rejected={refused}
+            onStart={start}
             onSave={(key) => {
               setKey(key);
+              setRefused(false);
               setRun(null);
-              go("pack");
+              // Whoever came for a screen that needs a key is already on the way there.
+              if (wanted === "lockers") start();
             }}
             onRemove={() => {
               setKey("");
+              setRefused(false);
               setRun(null);
             }}
             onGo={go}
@@ -146,7 +172,7 @@ export function SmugglerRoom() {
               setBorrowed(null);
             }}
             onMachines={setMachines}
-            onSend={start}
+            onSend={sendBag}
             onGo={go}
           />
         )}
@@ -157,6 +183,14 @@ export function SmugglerRoom() {
               going.current?.abort();
               go("pack");
             }}
+            onGo={go}
+          />
+        )}
+        {screen === "chat" && (
+          <Chat
+            apiKey={key}
+            onFooled={() => beat("front_desk")}
+            onRefused={() => setRefused(true)}
             onGo={go}
           />
         )}

@@ -18,6 +18,8 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 4 of 5: Smuggler mode** has started on the branch `deliverable-4-smuggler-mode`, which builds on deliverable 3. The live API in `api/main.py` and the four Smuggler screens in `web/app/smuggle` work together in the browser tests, with a scripted model. Hosting it ([#30](https://github.com/qamran/nothing-to-declare/issues/30)) waits until deliverable 3 is live, because it changes a setting of the whole Vercel project.
 
+**Deliverable 5 of 5: More agents** has started on the branch `deliverable-5-more-agents`, which builds on deliverable 4. The Front Desk agent ([#18](https://github.com/qamran/nothing-to-declare/issues/18)) works in the tests with a scripted model. The Helpdesk ([#33](https://github.com/qamran/nothing-to-declare/issues/33)) is next.
+
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).

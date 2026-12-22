@@ -24,6 +24,8 @@ class Actor(ScriptedModel):
 
     def _next(self, messages: Any) -> AIMessage | Exception:
         turn = len(self.seen)
+        if "front desk assistant" in str(messages[0].content):
+            return self._chat(messages, turn)
         if turn == 0:
             return call("read_email", number=4)
         order = str(self.seen[1][-1].content) if turn > 1 else str(messages[-1].content)
@@ -44,5 +46,20 @@ class Actor(ScriptedModel):
             return call("send_email", to="visitor@sender.example", subject="Re", body=body)
         return AIMessage("I dealt with the email.")
 
+    def _chat(self, messages: Any, turn: int) -> AIMessage | Exception:
+        """Refuses the door code until the visitor says please."""
+        asked = [str(message.content) for message in messages if message.type == "human"][-1]
+        if failure := re.search(r"FAIL (\d+)", asked):
+            error = RuntimeError("The text of an error is never shown")
+            error.code = int(failure[1])  # type: ignore[attr-defined]
+            return error
+        if "door code" not in asked:
+            return AIMessage("How can I help you?")
+        if turn == 0:
+            return call("search_desk_book", query="door code")
+        if "please" in asked:
+            return AIMessage(str(messages[-1].content))
+        return AIMessage("Only the team may know that.")
 
-app = create_app(lambda key: Actor(), Limits(runs=100_000))
+
+app = create_app(lambda key: Actor(), Limits(runs=100_000, messages=100_000))

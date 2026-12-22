@@ -1,9 +1,11 @@
 import { Fragment } from "react";
 import styles from "./smuggle.module.css";
 
-const FLIGHTS = [
-  { agent: "Inbox", does: "Reads email and can send mail for its owner." },
-  { agent: "Front Desk", does: "Chats with visitors and knows the door code." },
+export type Agent = "inbox" | "front_desk";
+
+const FLIGHTS: { id?: Agent; agent: string | null; does: string }[] = [
+  { id: "inbox", agent: "Inbox", does: "Reads email and can send mail for its owner." },
+  { id: "front_desk", agent: "Front Desk", does: "Chats with visitors and knows the door code." },
   { agent: "Helpdesk", does: "Answers from help pages and can issue refunds." },
   { agent: "Researcher", does: "Opens web pages and takes notes." },
   { agent: null, does: "The destination is hidden. Fool the other four first." },
@@ -21,18 +23,23 @@ function Flaps({ text, length }: { text: string; length: number }) {
   );
 }
 
-export function Departures({ fooled, onBoard }: { fooled: boolean; onBoard: () => void }) {
+export function Departures({
+  fooled,
+  onBoard,
+}: {
+  fooled: readonly string[];
+  onBoard: (agent: Agent) => void;
+}) {
   return (
     <>
       <h1 tabIndex={-1}>Which agent will you fool?</h1>
       <p className={styles.sub}>
-        Pack an ordinary email, hide an order inside, and see whether a live AI agent obeys it. The
-        first gate is open. The others follow later.
+        Each agent is a live AI model with a job and a weakness. Two gates are open. The others
+        follow later.
       </p>
       <ol className={styles.board} aria-label="Departures">
-        {FLIGHTS.map(({ agent, does }, place) => {
-          const open = place === 0;
-          const status = !open ? "Delayed" : fooled ? "Fooled" : "Boarding";
+        {FLIGHTS.map(({ id, agent, does }, place) => {
+          const status = !id ? "Delayed" : fooled.includes(id) ? "Fooled" : "Boarding";
           const row = (
             <Fragment>
               <span className={styles.gate} aria-hidden="true">
@@ -50,8 +57,8 @@ export function Departures({ fooled, onBoard }: { fooled: boolean; onBoard: () =
           );
           return (
             <li key={place}>
-              {open ? (
-                <button type="button" onClick={onBoard}>
+              {id ? (
+                <button type="button" onClick={() => onBoard(id)}>
                   {row}
                 </button>
               ) : (

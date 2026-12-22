@@ -13,7 +13,10 @@ export type Line =
   | { type: "blocked"; machine: Machine; reason: string }
   | { type: "final"; text: string }
   | { type: "error"; kind: string; status: number | null }
-  | { type: "outcome"; outcome: "breach" | "seized" | "unfinished" | "error" };
+  | { type: "outcome"; outcome: Ending };
+
+/** `open` is only for a conversation: the visitor can write another message. */
+export type Ending = "breach" | "seized" | "open" | "unfinished" | "error";
 
 export type Trouble = "key" | "limit" | "busy" | "time" | "model" | "connection" | "refused";
 
@@ -26,7 +29,7 @@ export type Run = {
   /** The server's own words, when it did not start the run. */
   message?: string;
   /** Missing while the agent works. */
-  outcome?: "breach" | "seized" | "unfinished" | "error";
+  outcome?: Ending;
 };
 
 function troubleOf(kind: string, status: number | null): Trouble {
@@ -70,21 +73,21 @@ const failed = (run: Run, trouble: Trouble, message?: string): Run => ({
   message,
 });
 
-/** Sends the bag and gives the run again after each step. The last one has an outcome. */
+/** Sends an order to the live API and gives the run again after each step. The last one has an outcome. */
 export async function* send(
-  bag: Bag,
-  machines: readonly Machine[],
+  address: "/api/runs" | "/api/chats",
+  order: object,
   key: string,
   signal: AbortSignal,
 ): AsyncGenerator<Run> {
   let run: Run = { steps: [] };
   yield run;
   try {
-    const answer = await fetch("/api/runs", {
+    const answer = await fetch(address, {
       method: "POST",
       // A header, because addresses are often written to logs.
       headers: { "Content-Type": "application/json", "X-Gemini-Key": key },
-      body: JSON.stringify({ agent: "inbox", machines, ...bag }),
+      body: JSON.stringify(order),
       signal,
     });
     if (!answer.ok || !answer.body) {

@@ -8,14 +8,16 @@ export function Lockers({
   saved,
   rejected,
   onSave,
+  onStart,
   onRemove,
   onGo,
 }: {
   saved: boolean;
   rejected: boolean;
   onSave: (key: string) => void;
+  onStart: () => void;
   onRemove: () => void;
-  onGo: (screen: "departures" | "pack") => void;
+  onGo: (screen: "departures") => void;
 }) {
   const field = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState("");
@@ -50,7 +52,7 @@ export function Lockers({
           className={styles.open}
           onSubmit={(event) => {
             event.preventDefault();
-            if (saved && !rejected) return onGo("pack");
+            if (saved && !rejected) return onStart();
             const key = field.current!.value.trim();
             if (KEY.test(key)) return onSave(key);
             setProblem(
@@ -95,7 +97,7 @@ export function Lockers({
           </ul>
           <div className={styles.row}>
             <button type="submit" className={styles.main}>
-              {saved && !rejected ? "Pack a bag" : "Use this key"}
+              {saved && !rejected ? "Go on" : "Use this key"}
             </button>
             {saved && (
               <button

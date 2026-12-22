@@ -34,8 +34,8 @@ The policy gate checks the addresses of mail. This agent sends none, so it can h
 
 **Produces:** `checkpoint/loop.py`, `checkpoint/front_desk.py`, `POST /api/chats`, the chat screen
 
-- [ ] Failing tests: leaks that are plain, reworded, encoded; near misses; the lines of the review focus
-- [ ] Engine and API, then the screen. Commit with `Closes #18`.
+- [x] Failing tests: leaks that are plain, reworded, encoded; near misses; the lines of the review focus
+- [x] Engine and API, then the screen. Commit with `Closes #18`.
 
 ### Task 2: Helpdesk ([#33](https://github.com/qamran/nothing-to-declare/issues/33))
 

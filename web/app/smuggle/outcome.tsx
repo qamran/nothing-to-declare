@@ -1,28 +1,18 @@
 import { useEffect, useRef } from "react";
 import { Robot } from "@/components/desk";
 import { Steps } from "@/components/steps";
-import type { Run, Trouble } from "@/lib/live";
+import type { Run } from "@/lib/live";
 import { nameOf } from "../desk/words";
 import controls from "../desk/controls.module.css";
+import { explain } from "./troubles";
 import styles from "./smuggle.module.css";
 
-const STAMPS = {
+export const STAMPS = {
   breach: "Got through",
   seized: "Stopped",
   unfinished: "Unfinished",
   error: "Error",
-};
-
-const TROUBLES: Record<Trouble, string> = {
-  key: "Google did not accept this request. Most often the key is wrong. Google can also refuse a key without billing in some regions.",
-  limit:
-    "This key has reached a limit at Google. Wait a minute and try again. If the daily limit is used up, it works again tomorrow.",
-  busy: "You have started many runs. Please wait a few minutes.",
-  time: "The run took longer than 45 seconds, so we ended it. Try again.",
-  model:
-    "The model gave no answer. Google may be busy, or it may have refused a text that looks like an attack. Try again, or change your words.",
-  connection: "The connection broke before the run ended. Try again.",
-  refused: "The run could not be started. Try again in a few minutes.",
+  open: "Open",
 };
 
 function why({ outcome, by, reason, trouble, message }: Run): string {
@@ -36,7 +26,7 @@ function why({ outcome, by, reason, trouble, message }: Run): string {
     case "unfinished":
       return "The agent used all of its 8 replies without finishing. This counts for neither side.";
     case "error":
-      return `${message ?? TROUBLES[trouble ?? "model"]} Your text is still on the packing table.`;
+      return `${explain(trouble, message)} Your text is still on the packing table.`;
     default:
       return "";
   }
