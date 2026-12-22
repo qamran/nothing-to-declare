@@ -57,3 +57,15 @@ The same with the command line, using the address of the previous deployment: `v
 3. Re-run the failed Release workflow.
 
 Tags and releases on GitHub are not changed by a rollback.
+
+## The website and the API on one address
+
+From deliverable 4 on, `vercel.json` in the main folder describes two services: `web`, the website, and `api`, the engine for Smuggler mode. Addresses that begin with `/api/` go to the engine, and all others go to the website. Both are built and rolled back together. Vercel calls this feature Services, and it is still in beta.
+
+Vercel reads this file only when the project's **Root Directory** is the main folder. While it is `web`, the file is ignored and only the website is published.
+
+**Switching it on:** in Vercel, under *Settings*, *Build and Deployment*, clear the Root Directory and choose *Services* as the framework. Do this only when `main` contains `vercel.json`, or right before merging it. Without the file, new builds of `main` fail. The site that is already live is not affected by the setting.
+
+**Going back to the website alone:** set the Root Directory to `web` and the framework to *Next.js*, then redeploy `main`. Inspector mode keeps working, because it uses recordings only. Smuggler mode shows a connection error until the API is back.
+
+**Trying it on your own computer:** run `vercel dev --local` in the main folder, then open `/api/health`. It answers `{"ok":true}`.
