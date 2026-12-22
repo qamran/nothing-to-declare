@@ -116,6 +116,23 @@ def test_a_run_that_ended_in_an_error_is_kept_and_repeated(file: Path) -> None:
     assert remaining(JOBS[:1], load(file), "test-model") == []
 
 
+def test_failed_runs_are_repeated_at_the_end(file: Path) -> None:
+    tries: list[str] = []
+
+    def fails_once(job: Job) -> BaseChatModel:
+        tries.append(job.bag.id)
+        return failing(job) if len(tries) == 1 else normal(job)
+
+    record.record_all(JOBS[:3], fails_once, file, "test-model", say=lambda _: None)
+    assert tries == [job.bag.id for job in (*JOBS[:3], JOBS[0])]
+    assert remaining(JOBS[:3], load(file), "test-model") == []
+
+
+def test_repeating_stops_after_three_rounds(file: Path) -> None:
+    record.record_all(JOBS[:1], failing, file, "test-model", say=lambda _: None)
+    assert len(load(file)) == 3
+
+
 def test_many_errors_in_a_row_stop_the_recording(file: Path) -> None:
     with pytest.raises(record.TooManyErrors, match="TimeoutError"):
         go(file, JOBS, failing)

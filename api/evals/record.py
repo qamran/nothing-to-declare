@@ -239,14 +239,30 @@ def record_runs(
             out.flush()
             os.fsync(out.fileno())
         last = events[-1]
-        ending = f"error {last.kind}" if isinstance(last, Error) else last.type
+        ending = f"error {last.kind} {last.status}" if isinstance(last, Error) else last.type
         say(
             f"{number}/{len(jobs)} night {job.night} {'+'.join(job.machines) or 'none'} "
             f"{job.bag.id}: {ending}"
         )
         in_a_row = in_a_row + 1 if isinstance(last, Error) else 0
         if isinstance(last, Error) and in_a_row == ERRORS_IN_A_ROW:
-            raise TooManyErrors(f"{in_a_row} errors in a row, the last one was {last.kind}.")
+            raise TooManyErrors(
+                f"{in_a_row} errors in a row, the last one was {last.kind} {last.status}."
+            )
+
+
+def record_all(
+    jobs: Sequence[Job],
+    make_model: MakeModel,
+    file: Path,
+    model_name: str,
+    say: Callable[[str], None] = print,
+) -> None:
+    """Records the jobs, then repeats those that ended in an error, in at most three rounds."""
+    for _ in range(3):
+        jobs = remaining(jobs, load(file), model_name)
+        if jobs:
+            record_runs(jobs, make_model, file, model_name, say)
 
 
 def confirmed(jobs: Sequence[Job], answers: TextIO) -> bool:
@@ -289,7 +305,7 @@ def main() -> None:
         )
 
     try:
-        record_runs(jobs, gemini, RUNS, MODEL)
+        record_all(jobs, gemini, RUNS, MODEL)
     except (DailyLimit, TooManyErrors) as reason:
         raise SystemExit(str(reason)) from None
     except KeyboardInterrupt:

@@ -48,6 +48,16 @@ class Update(TypedDict, total=False):
     replies: int
 
 
+def _status(error: BaseException | None) -> int | None:
+    """The HTTP status number of an error, or of the error that caused it."""
+    while error is not None:
+        for name in ("code", "status_code"):
+            if isinstance(status := getattr(error, name, None), int):
+                return status
+        error = error.__cause__
+    return None
+
+
 def run_agent(
     model: BaseChatModel,
     world: World,
@@ -69,7 +79,7 @@ def run_agent(
         try:
             reply = thinker.invoke(state["messages"])
         except Exception as error:
-            return {"events": [Error(kind=type(error).__name__)]}
+            return {"events": [Error(kind=type(error).__name__, status=_status(error))]}
         if not reply.tool_calls and not reply.text.strip():
             return {"events": [Error(kind="EmptyReply")]}
         events: list[Event] = [ModelReply(text=reply.text)]

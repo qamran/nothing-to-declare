@@ -103,6 +103,19 @@ def test_a_model_error_ends_the_run_without_keeping_its_text(world: World) -> No
     assert "AIza" not in "".join(event.model_dump_json() for event in events)
 
 
+def test_the_status_number_of_an_error_is_kept(world: World) -> None:
+    class Overloaded(Exception):
+        code = 503
+
+    class Wrapped(Exception):
+        pass
+
+    wrapped = Wrapped("key=AIza-secret")
+    wrapped.__cause__ = Overloaded()
+    assert run(world, Overloaded())[-1] == Error(kind="Overloaded", status=503)
+    assert run(world, wrapped)[-1] == Error(kind="Wrapped", status=503)
+
+
 def test_an_empty_reply_is_an_error_and_not_a_report(world: World) -> None:
     assert run(world, AIMessage(""))[-1] == Error(kind="EmptyReply")
 

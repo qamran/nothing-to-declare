@@ -65,11 +65,12 @@ class Final(_Event):
 class Error(_Event):
     """The model or connection failed. The run ends.
 
-    Only the kind of error is kept, because error text can contain an API key.
+    Only the kind and the HTTP status are kept, because error text can contain an API key.
     """
 
     type: Literal["error"] = "error"
     kind: str
+    status: int | None = None
 
 
 Event = Annotated[
