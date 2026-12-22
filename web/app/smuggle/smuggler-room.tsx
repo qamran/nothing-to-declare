@@ -84,7 +84,7 @@ export function SmugglerRoom() {
   // After a reload there is no run to show, so the visitor goes back to the text of it.
   if (wanted === "outcome")
     screen = !key ? "lockers" : run ? "outcome" : gate in BAGS ? START[gate as BagAgent] : "pack";
-  if (screen === "office" && !isOpen("back_office", beaten)) screen = "departures";
+  if (wanted === "office" && !isOpen("back_office", beaten)) screen = "departures";
   const packing = PACKING[screen] ?? "inbox";
   const drafts: Record<BagAgent, [string, (text: string) => void]> = {
     inbox: [draft, setDraft],

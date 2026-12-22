@@ -503,6 +503,8 @@ test("the last destination stays hidden until the other four are fooled", async 
   // Its address does not help either.
   await page.goto("/smuggle#office");
   await page.reload();
+  // The page knows its wins only when it is ready.
+  await expect(board).toContainText("Gate 1, Inbox, fooled.");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Which agent will you fool?");
 });
 
