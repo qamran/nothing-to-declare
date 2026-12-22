@@ -1,6 +1,6 @@
 # Handoff
 
-Read this first when you start a new work session. It says where the project stands, what comes next and which rules the owner has set. Update it at the end of every ticket and before every pause.
+Read this first when you start a new work session. It says where the project stands, what comes next and which rules the owner has set. Update it at the end of every ticket and before every pause. During long work, such as a recording, also update the status at each pause and commit it.
 
 **Last updated:** 22 December 2026
 
@@ -16,10 +16,21 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
+### Recording status
+
+Updated at every pause in the recording. The file `api/evals/results/runs.jsonl` is always the exact record.
+
+| When (UTC, 22 December 2026) | Usable runs of 216 | What happened |
+|---|---|---|
+| Before 08:00 | 43 | First session, with rewritten emails still to record |
+| 08:22 | 55 | Google's service was unavailable (error 503), so the recorder stopped after four errors in a row. 17 runs of night 1 were still missing. It was set to retry after a pause. |
+
+Next: finish night 1, check the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)), then record nights 2 and 3.
+
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
-2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's daily limit stops it after about 240 calls, and the limit is expected to reset at 08:00 UTC, which is midnight in California.
+2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's free tier allows 500 calls a day and 15 a minute for this model, according to the owner's rate limit page on 22 December 2026. Tests with the same Google project count too. The daily limit is expected to reset at 08:00 UTC, which is midnight in California.
 3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
 4. Do not change any email, prompt, tool or the studio, and do not commit while a recording runs. `api/tests/test_frozen_agent.py` guards this. If the balance is poor, change only the prices of the machines. Section 9 of the design explains why.
 5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
