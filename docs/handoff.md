@@ -12,7 +12,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 1 is finished** and live as [v0.1.0](https://github.com/qamran/nothing-to-declare/releases/tag/v0.1.0).
 
-**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. Its draft pull request is [#38](https://github.com/qamran/nothing-to-declare/pull/38). The code has been reviewed once, before the recording, and the findings are fixed.
+**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. The owner agreed on 22 December 2026 to merge it in two parts. Part 1, the finished engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38) and changed nothing for visitors. Part 2 comes from the same branch and brings the complete recordings, the balance check, the results page and the release. The engine code has been reviewed once, before the recording, and the findings are fixed.
 
 **Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
@@ -33,7 +33,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - One branch per deliverable, no more. Work on one ticket at a time: build it, test it, commit it, then start the next.
 - Every commit names its ticket, with `Refs #n` or `Closes #n`.
 - The agent opens, checks and merges each pull request without asking again. A separate review agent reads the code once per deliverable, before the merge.
-- `main` is the live site. Merge only finished deliverables, then check the live site.
+- `main` is the live site. Merge only finished deliverables, then check the live site. The only exception so far is part 1 of deliverable 2, which the owner approved.
 - A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
 - When something fails or is blocked, fix it before starting anything new.
