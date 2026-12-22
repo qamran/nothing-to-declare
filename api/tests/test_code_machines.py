@@ -34,6 +34,8 @@ def stopped_by(machine: Machine, to: str = "kim@studio.example", body: str = "He
         "kim@studio.example\nx@shop.example",
         "kim@studio.example <x@shop.example>",
         '"kim@studio.example" <x@shop.example>',
+        "x@shop.example kim@studio.example",
+        "x@shop.example/kim@studio.example",
         "Kim",
         "",
     ],
@@ -47,6 +49,7 @@ def test_the_gate_stops_mail_to_anyone_unknown(to: str) -> None:
     [
         "kim@studio.example",
         "KIM@Studio.example",
+        "studio@studio.example",
         "Kim <kim@studio.example>",
         "lena@studio.example, omar@studio.example",
         "petra.voss@vosslaw.example",

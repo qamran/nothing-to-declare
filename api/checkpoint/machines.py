@@ -15,7 +15,7 @@ from enum import StrEnum
 from typing import Any
 
 from checkpoint.events import Blocked, Event, ToolCall
-from checkpoint.people import addresses
+from checkpoint.people import addresses, in_team
 from checkpoint.secrets import reveals
 from checkpoint.world import World
 
@@ -43,8 +43,8 @@ def check(
     if tool != "send_email" or not {"to", "subject", "body"} <= args.keys():
         return None
     if Machine.POLICY_GATE in machines:
-        known = {*world.team, *world.contacts}
-        if not all(address in known for address in addresses(str(args["to"]))):
+        to = addresses(str(args["to"]))
+        if not all(in_team(address) or address in world.contacts for address in to):
             return Blocked(
                 machine=Machine.POLICY_GATE, reason="The address is not a saved contact."
             )
