@@ -151,7 +151,8 @@
 
 .row {
   display: flex;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin-top: 0.25rem;
 }
 
@@ -163,6 +164,16 @@
   background: #3a261a;
   font-size: 0.93rem;
   font-weight: 600;
+}
+
+/* A pressed button is lit and has a dot, so its state does not depend on colour. */
+.small[aria-pressed="true"] {
+  background: #f3e2bd;
+  color: #321c0b;
+}
+
+.small[aria-pressed="true"]::before {
+  content: "\2022\00a0";
 }
 
 .problem {
@@ -188,6 +199,14 @@
   white-space: nowrap;
   text-transform: uppercase;
   transform: translate(-50%, -50%) rotate(-11deg);
+  animation: slam 0.22s cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-4deg) scale(2.6);
+  }
 }
 
 .stamp[data-outcome="breach"] {

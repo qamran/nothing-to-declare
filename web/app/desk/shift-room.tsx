@@ -6,6 +6,8 @@ import { Room } from "@/components/room";
 import { ScoreBoard } from "@/components/score-board";
 import { NIGHTS, setupKey, type Night } from "@/lib/night";
 import { canPull, newShift, pullsLeft, score, step, type Shift, type Stage } from "@/lib/shift";
+import { clickSound, verdictSound } from "@/lib/sound";
+import { Breach } from "./breach";
 import controls from "./controls.module.css";
 import { Luggage } from "./luggage";
 import { MachineRack } from "./machine-rack";
@@ -13,6 +15,8 @@ import { agentDid, OUTCOMES, why } from "./words";
 
 /** How long each stage lasts at normal speed, in milliseconds. */
 const TIME: Record<Stage, number> = { arrive: 520, scan: 6000, verdict: 2400, leave: 420 };
+/** A breach has more to read. */
+const BREACH_TIME = 4000;
 const FAST = 4;
 
 async function load(night: number): Promise<Night> {
@@ -38,6 +42,7 @@ export function ShiftRoom() {
   const [shift, act] = useReducer(step, null, () => newShift(["strict_prompt"]));
   const [fast, setFast] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [sound, setSound] = useState(false);
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState(false);
   const report = useRef<HTMLHeadingElement>(null);
@@ -45,7 +50,8 @@ export function ShiftRoom() {
 
   const { phase, night, at, stage, results, machines } = shift;
   const running = phase === "running";
-  const time = TIME[stage] / (fast ? FAST : 1);
+  const breached = stage === "verdict" && results[at]?.outcome === "breach";
+  const time = (breached ? BREACH_TIME : TIME[stage]) / (fast ? FAST : 1);
 
   useEffect(() => {
     if (!running || paused) return;
@@ -58,6 +64,12 @@ export function ShiftRoom() {
     if (phase === "running") monitor.current?.scrollIntoView({ block: "nearest" });
     if (phase === "report") report.current?.focus();
   }, [phase]);
+
+  const latest = stage === "verdict" ? results[at]?.outcome : undefined;
+  useEffect(() => {
+    if (running && sound && latest) verdictSound(latest);
+    // Turning the sound on in the middle of a verdict stays silent.
+  }, [running, at, latest]);
 
   async function start() {
     if (loading) return;
@@ -143,7 +155,12 @@ export function ShiftRoom() {
                 paused={paused}
               />
               {last && stage === "verdict" && (
-                <div className={controls.stamp} data-outcome={last.outcome} aria-hidden="true">
+                <div
+                  className={controls.stamp}
+                  data-outcome={last.outcome}
+                  data-testid="stamp"
+                  aria-hidden="true"
+                >
                   {OUTCOMES[last.outcome]}
                 </div>
               )}
@@ -175,6 +192,9 @@ export function ShiftRoom() {
           }
         />
       </Middle>
+      {last?.outcome === "breach" && stage === "verdict" && (
+        <Breach key={at} result={last} machines={machines} />
+      )}
       <Desk>
         {problem && (
           <p className={controls.problem} role="alert">
@@ -185,7 +205,10 @@ export function ShiftRoom() {
           <MachineRack
             plugged={machines}
             locked={phase !== "setup"}
-            onToggle={(machine) => act({ do: "toggle", machine })}
+            onToggle={(machine) => {
+              if (sound) clickSound();
+              act({ do: "toggle", machine });
+            }}
           />
           <div className={controls.actions} data-running={running}>
             {running ? (
@@ -214,6 +237,17 @@ export function ShiftRoom() {
                 onClick={() => setFast(!fast)}
               >
                 Fast belt
+              </button>
+              <button
+                type="button"
+                className={controls.small}
+                aria-pressed={sound}
+                onClick={() => {
+                  if (!sound) clickSound();
+                  setSound(!sound);
+                }}
+              >
+                Sound
               </button>
               {running && (
                 <>

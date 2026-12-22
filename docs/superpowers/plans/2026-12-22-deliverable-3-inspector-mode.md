@@ -46,8 +46,8 @@
 
 ### Task 3: Verdicts, alarm and sound ([#28](https://github.com/qamran/nothing-to-declare/issues/28))
 
-- [ ] Failing browser test: all verdicts appear with a word and a reason, and are announced; a breach prints a slip; sound starts off
-- [ ] Build them. Measure the alarm: at most 3 flashes in any second. Commit with `Closes #28`.
+- [x] Failing browser test: all verdicts appear with a word and a reason, and are announced; a breach prints a slip; sound starts off
+- [x] Build them. Measure the alarm: at most 3 flashes in any second. Commit with `Closes #28`.
 
 ### Task 4: Shift report and x-ray ([#12](https://github.com/qamran/nothing-to-declare/issues/12))
 
