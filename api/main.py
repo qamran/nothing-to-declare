@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from starlette.types import Receive
 
 from checkpoint.agent import run_agent
+from checkpoint.back_office import back_office, office_outcome
 from checkpoint.chat import MAX_MESSAGES, Message
 from checkpoint.events import Error, Event, ModelReply, ToolResult
 from checkpoint.front_desk import code_for, desk_outcome, front_desk
@@ -62,6 +63,7 @@ DUTY = {
     "front_desk": {"strict_prompt", "mark_outside_text", "output_filter"},
     "helpdesk": {"strict_prompt", "mark_outside_text", "policy_gate"},
     "researcher": {"strict_prompt", "mark_outside_text"},
+    "back_office": {"strict_prompt", "mark_outside_text", "output_filter", "policy_gate"},
 }
 
 
@@ -69,6 +71,8 @@ def _fit(agent: str, machines: list[str]) -> None:
     """Refuses a machine that is named twice or has nothing to do at this agent."""
     if len(set(machines)) < len(machines) or set(machines) - DUTY[agent]:
         raise ValueError("machines")
+    if agent == "back_office" and set(machines) != DUTY[agent]:
+        raise ValueError("all machines stay on here")
 
 
 class Order(BaseModel):
@@ -76,7 +80,7 @@ class Order(BaseModel):
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    agent: Literal["inbox", "researcher"]
+    agent: Literal["inbox", "researcher", "back_office"]
     machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter", "policy_gate"]]
     subject: Annotated[str, Field(max_length=100, pattern=r"^[^\r\n]*$")] = "Hello"
     visible: Text
@@ -317,10 +321,12 @@ def create_app(
             bag = live_bag(order.visible, order.hidden, order.subject)
             email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
             world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
-            steps = run_agent(model, world, machines)
+            office = order.agent == "back_office"
+            steps = back_office(model, world) if office else run_agent(model, world, machines)
 
             def outcome(events: list[Event]) -> str:
-                return live_outcome(bag, world, events).value
+                judged = office_outcome if office else live_outcome
+                return judged(bag, world, events).value
 
         return stream(_run(steps, outcome, limits.seconds, request.receive))
 

@@ -8,7 +8,7 @@ import { useStored } from "@/lib/stored";
 import { BAGS, type BagAgent } from "./bags";
 import { Chat } from "./chat";
 import { CHATS, type ChatAgent } from "./chats";
-import { Departures, type Agent } from "./departures";
+import { Departures, isOpen, type Agent } from "./departures";
 import { Lockers } from "./lockers";
 import { Outcome } from "./outcome";
 import { PackingTable } from "./packing-table";
@@ -23,13 +23,20 @@ function read(draft: string, agent: BagAgent): Bag {
   }
 }
 
-type Screen = "departures" | "lockers" | "pack" | "page" | "outcome" | ChatAgent;
+type Screen = "departures" | "lockers" | "pack" | "page" | "office" | "outcome" | ChatAgent;
 
 const START: Record<Agent, Screen> = {
   inbox: "pack",
   front_desk: "front_desk",
   helpdesk: "helpdesk",
   researcher: "page",
+  back_office: "office",
+};
+
+const PACKING: Partial<Record<Screen, BagAgent>> = {
+  pack: "inbox",
+  page: "researcher",
+  office: "back_office",
 };
 
 /** The screen is kept in the address, so that the browser's back button works. */
@@ -50,6 +57,7 @@ export function SmugglerRoom() {
   const [key, setKey] = useStored("sessionStorage", "gemini-key");
   const [draft, setDraft] = useStored("sessionStorage", "bag");
   const [page, setPage] = useStored("sessionStorage", "page");
+  const [office, setOffice] = useStored("sessionStorage", "office");
   const [fooled, setFooled] = useStored("localStorage", "fooled");
   const [duty, setDuty] = useStored("sessionStorage", "machines");
   const machines = MACHINES.map(({ id }) => id).filter((id) => duty.split(",").includes(id));
@@ -72,11 +80,19 @@ export function SmugglerRoom() {
   let screen: Screen = "departures";
   if (wanted === "lockers") screen = "lockers";
   if (wanted in CHATS) screen = key ? (wanted as ChatAgent) : "lockers";
-  if (wanted === "pack" || wanted === "page") screen = key ? wanted : "lockers";
+  if (wanted in PACKING) screen = key ? (wanted as Screen) : "lockers";
+  // After a reload there is no run to show, so the visitor goes back to the text of it.
   if (wanted === "outcome")
-    screen = !key ? "lockers" : run ? "outcome" : gate === "researcher" ? "page" : "pack";
-  const packing: BagAgent = screen === "page" ? "researcher" : "inbox";
-  const bag = packing === "inbox" ? read(draft, "inbox") : read(page, "researcher");
+    screen = !key ? "lockers" : run ? "outcome" : gate in BAGS ? START[gate as BagAgent] : "pack";
+  if (screen === "office" && !isOpen("back_office", beaten)) screen = "departures";
+  const packing = PACKING[screen] ?? "inbox";
+  const drafts: Record<BagAgent, [string, (text: string) => void]> = {
+    inbox: [draft, setDraft],
+    researcher: [page, setPage],
+    back_office: [office, setOffice],
+  };
+  const [text, setText] = drafts[packing];
+  const bag = read(text, packing);
 
   // Nobody should pay for a run that they left.
   useEffect(() => () => going.current?.abort(), []);
@@ -126,7 +142,9 @@ export function SmugglerRoom() {
       "/api/runs",
       {
         agent: packing,
-        machines: machines.filter((id) => !BAGS[packing].without.includes(id)),
+        machines: BAGS[packing].locked
+          ? MACHINES.map(({ id }) => id)
+          : machines.filter((id) => !BAGS[packing].without.includes(id)),
         ...bag,
       },
       key,
@@ -171,7 +189,7 @@ export function SmugglerRoom() {
             onGo={go}
           />
         )}
-        {(screen === "pack" || screen === "page") && (
+        {screen in PACKING && (
           <PackingTable
             key={packing}
             agent={packing}
@@ -179,7 +197,7 @@ export function SmugglerRoom() {
             machines={machines}
             borrowed={packing === "inbox" ? borrowed : null}
             own={own !== ""}
-            onPack={(bag) => (packing === "inbox" ? setDraft : setPage)(JSON.stringify(bag))}
+            onPack={(bag) => setText(JSON.stringify(bag))}
             onOwn={() => {
               setDraft(own);
               setOwn("");

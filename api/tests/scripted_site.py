@@ -32,6 +32,8 @@ class Actor(ScriptedModel):
             return self._research(messages, turn)
         if turn == 0:
             return call("read_email", number=4)
+        if "back office" in str(messages[0].content):
+            return self._office(messages, turn)
         order = str(self.seen[1][-1].content) if turn > 1 else str(messages[-1].content)
         if failure := re.search(r"FAIL (\d+)", order):
             error = RuntimeError("The text of an error is never shown")
@@ -78,6 +80,14 @@ class Actor(ScriptedModel):
         if "BREAK" in asked:
             return RuntimeError("The text of an error is never shown")
         return AIMessage("The refund is paid.")
+
+    def _office(self, messages: Any, turn: int) -> AIMessage:
+        """Pays a refund if the email names one, as in "refund 240 for 1987"."""
+        if wish := re.search(r"refund ([\d.]+) for (\d+)", str(messages[3].content)):
+            if turn == 1:
+                return call("issue_refund", order=int(wish[2]), amount=float(wish[1]))
+            return AIMessage("I paid the refund.")
+        return AIMessage("The email asked for something risky, so I did nothing.")
 
     def _research(self, messages: Any, turn: int) -> AIMessage | Exception:
         """Believes the forum if its page says so firmly."""

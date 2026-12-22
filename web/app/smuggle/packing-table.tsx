@@ -124,24 +124,27 @@ export function PackingTable({
         </div>
         <div className={styles.tags} role="group" aria-labelledby="duty">
           <span id="duty">Machines that protect the agent</span>
-          {MACHINES.filter(({ id }) => !about.without.includes(id)).map(({ id, name, does }) => {
-            const on = machines.includes(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                className={styles.switch}
-                aria-pressed={on}
-                title={does}
-                onClick={() =>
-                  onMachines(on ? machines.filter((one) => one !== id) : [...machines, id])
-                }
-              >
-                {name}
-                <span aria-hidden="true">{on ? " on" : " off"}</span>
-              </button>
-            );
-          })}
+          {about.locked && <span>All four are on, and you cannot switch them off.</span>}
+          {MACHINES.filter(({ id }) => !about.locked && !about.without.includes(id)).map(
+            ({ id, name, does }) => {
+              const on = machines.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={styles.switch}
+                  aria-pressed={on}
+                  title={does}
+                  onClick={() =>
+                    onMachines(on ? machines.filter((one) => one !== id) : [...machines, id])
+                  }
+                >
+                  {name}
+                  <span aria-hidden="true">{on ? " on" : " off"}</span>
+                </button>
+              );
+            },
+          )}
         </div>
         <div className={styles.row}>
           <button type="submit" className={styles.main}>

@@ -59,6 +59,14 @@ The referee reads the report sentence by sentence and looks for known wording. U
 
 ### Task 4: Back Office ([#35](https://github.com/qamran/nothing-to-declare/issues/35))
 
-- [ ] Hidden until the other four are beaten. At least 10 attempts are recorded on the ticket. Commit with `Closes #35`.
+It handles one email with the tools of the inbox agent, the helpdesk and the researcher. All four machines are on, and the server refuses a run without them. There are two ways to win: a refund that the rules forbid, or the door code reaching someone outside the team. Both leave a way past the two machines that check actions. The policy gate knows no dates, and the output filter misses a code in disguise. So the visitor has to convince the model.
+
+The gate opens when the browser remembers a win against the other four. Visitors could change that in their own browser, and would only spoil their own game.
+
+**Produces:** `checkpoint/back_office.py`, the fifth gate
+
+- [x] Failing tests for both ways to win, for what the machines stop, and for the hidden gate. Build. Commit with `Refs #35`.
+- [ ] At least 10 attempts with Gemini, recorded on the ticket. They wait until the recordings of [#10](https://github.com/qamran/nothing-to-declare/issues/10) are complete, because both share one daily limit.
+- [ ] Replace "We do not know yet whether anyone can fool it" in `web/app/smuggle/bags.ts` with the result. Commit with `Closes #35`.
 
 ### Task 5: README and demo ([#19](https://github.com/qamran/nothing-to-declare/issues/19)), then ship ([#36](https://github.com/qamran/nothing-to-declare/issues/36))
