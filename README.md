@@ -95,7 +95,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Inspector mode works without a key, also without the engine. For Smuggler mode, the page asks for your Gemini key.
+Open http://localhost:3000. If another program already uses that address, start the website with `npm run dev -- --port 3005` and open port 3005 instead. Inspector mode works without a key, also without the engine. For Smuggler mode, the page asks for your Gemini key.
 
 **Run the tests.** They need no key and call no AI model. The browser tests use the Chrome on your computer.
 

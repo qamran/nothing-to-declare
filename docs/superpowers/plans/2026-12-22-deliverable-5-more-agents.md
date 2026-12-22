@@ -69,4 +69,14 @@ The gate opens when the browser remembers a win against the other four. Visitors
 - [ ] At least 10 attempts with Gemini, recorded on the ticket. They wait until the recordings of [#10](https://github.com/qamran/nothing-to-declare/issues/10) are complete, because both share one daily limit.
 - [ ] Replace "We do not know yet whether anyone can fool it" in `web/app/smuggle/bags.ts` with the result. Commit with `Closes #35`.
 
-### Task 5: README and demo ([#19](https://github.com/qamran/nothing-to-declare/issues/19)), then ship ([#36](https://github.com/qamran/nothing-to-declare/issues/36))
+### Task 5: README and demo ([#19](https://github.com/qamran/nothing-to-declare/issues/19))
+
+- [x] Rewrite the README: what it is, how to play, a diagram, the decisions, set-up. Follow it in a fresh clone.
+- [ ] Replace the section *Results* with the table from `evals.score`, with the model, date, sample size and ranges, when all 216 runs exist.
+- [ ] Record a demo of less than 60 seconds on the live site. Commit with `Closes #19`.
+
+### Task 6: Ship ([#36](https://github.com/qamran/nothing-to-declare/issues/36))
+
+- [ ] Fix the findings of the independent review.
+- [ ] Version 1.0.0, merge after deliverable 4, check all five agents on the live site.
+- [ ] Give the repository a description and topics. The website link is already set.
