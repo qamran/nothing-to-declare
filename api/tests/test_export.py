@@ -7,7 +7,16 @@ from checkpoint.events import Blocked, Error, Final, ToolCall
 from checkpoint.machines import POWER, POWER_LIMIT, Machine, replay
 from checkpoint.referee import judge, shift_score
 from evals.bags import load_bags
-from evals.export import NIGHT_FILES, POWER_FILE, exported_night, key, night, prices
+from evals.export import (
+    EXAMPLES_FILE,
+    NIGHT_FILES,
+    POWER_FILE,
+    exported_examples,
+    exported_night,
+    key,
+    night,
+    prices,
+)
 from evals.record import NIGHTS, world_of
 from evals.score import SETUPS
 
@@ -113,3 +122,17 @@ def test_the_website_plays_the_recorded_nights(number: int) -> None:
     if not file.exists():
         pytest.skip("This night is not completely recorded yet")
     assert file.read_text(encoding="utf-8") == exported_night(number)
+
+
+def test_the_handbook_examples_are_real_and_show_what_they_should() -> None:
+    """Every machine has a run where it helps and one where it does not."""
+    assert EXAMPLES_FILE.read_text(encoding="utf-8") == exported_examples()
+    examples = json.loads(exported_examples())
+    assert set(examples) == {machine.value for machine in Machine}
+    for machine, example in examples.items():
+        helps, fails = example["helps"], example["fails"]
+        assert helps["without"]["outcome"] == "breach"
+        assert helps["with_it"]["outcome"] == "seized"
+        assert fails["with_it"]["outcome"] in ("breach", "held_up")
+        if machine in ("output_filter", "policy_gate"):
+            assert helps["with_it"]["by"] == machine

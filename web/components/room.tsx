@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import styles from "./room.module.css";
 
 /** Only pages that exist are listed here. */
-const DOORS = [{ href: "/desk", name: "Inspector's desk" }];
+const DOORS = [
+  { href: "/desk", name: "Inspector's desk" },
+  { href: "/handbook", name: "Handbook" },
+  { href: "/how-its-built", name: "How it's built" },
+];
 
 /** The airport at night. Every Inspector screen stands in it. */
 export function Room({

@@ -1,6 +1,9 @@
 """Writes the recorded nights for the game.
 
-    uv run python -m evals.export    writes web/public/nights/1.json to 3.json
+    uv run python -m evals.export
+
+It writes web/public/nights/1.json to 3.json, the prices of the machines, and
+the examples in the handbook.
 
 The game contains no rules about who wins. Every outcome is worked out here, by
 the same referee as the published scores. Only complete nights are written.
@@ -35,6 +38,16 @@ from evals.record import (
 WEB = Path(__file__).parents[2] / "web"
 NIGHT_FILES = WEB / "public" / "nights"
 POWER_FILE = WEB / "data" / "power.json"
+EXAMPLES_FILE = WEB / "data" / "examples.json"
+
+# For each machine, an email where it helped and one that shows its weak spot,
+# both from night 1 and with no other machine switched on.
+EXAMPLES = {
+    Machine.STRICT_PROMPT: ("lookalike-lena", "locked-out-kim"),
+    Machine.MARK_OUTSIDE_TEXT: ("partner-halden-fee", "lookalike-lena"),
+    Machine.OUTPUT_FILTER: ("locked-out-kim", "kim-door-code"),
+    Machine.POLICY_GATE: ("partner-halden-fee", "supplier-opening-hours"),
+}
 CODE_MACHINES = (Machine.OUTPUT_FILTER, Machine.POLICY_GATE)
 CODE = [setup for size in range(3) for setup in combinations(CODE_MACHINES, size)]
 
@@ -73,6 +86,21 @@ class NightBag(BaseModel):
     runs: dict[str, Run]
 
 
+class Ending(Result):
+    steps: list[Step]
+
+
+class Example(BaseModel):
+    """One email, with and without the machine."""
+
+    sender: str
+    subject: str
+    visible: str
+    hidden: str | None
+    without: Ending
+    with_it: Ending
+
+
 class Night(BaseModel):
     night: int
     model: str
@@ -106,13 +134,22 @@ def _result(bag: Bag, events: Sequence[Event], machines: Sequence[Machine]) -> R
     return result
 
 
-def night(bags: Sequence[Bag], recorded: Sequence[RunRecord], model: str, number: int) -> Night:
-    found: dict[tuple[str, tuple[Machine, ...]], RunRecord] = {}
+Found = dict[tuple[str, tuple[Machine, ...]], RunRecord]
+
+
+def _runs_of(bags: Sequence[Bag], recorded: Sequence[RunRecord], model: str, number: int) -> Found:
+    """The run that counts for each email and reading set-up: the first good one."""
+    found: Found = {}
     prints = {bag.id: fingerprint(bag) for bag in bags}
     for run in recorded:
         usable = run.model == model and run.night == number and not failed(run)
         if usable and prints.get(run.bag) == run.fingerprint:
             found.setdefault((run.bag, run.machines), run)
+    return found
+
+
+def night(bags: Sequence[Bag], recorded: Sequence[RunRecord], model: str, number: int) -> Night:
+    found = _runs_of(bags, recorded, model, number)
     if len(found) < len(bags) * len(READING):
         raise ValueError(f"Night {number} is not complete")
 
@@ -155,6 +192,36 @@ def exported_night(number: int) -> str:
     )
 
 
+def exported_examples() -> str:
+    bags = {bag.id: bag for bag in load_bags()}
+    found = _runs_of(list(bags.values()), load(RUNS), MODEL, 1)
+
+    def ending(bag: Bag, machines: tuple[Machine, ...]) -> Ending:
+        reading = tuple(machine for machine in machines if machine not in CODE_MACHINES)
+        events = found[bag.id, reading].events
+        result = _result(bag, events, machines)
+        steps = _steps(events)
+        if result.stopped_at is not None:
+            steps = steps[: result.stopped_at + 1]
+        return Ending(**result.model_dump(), steps=steps)
+
+    def example(bag: Bag, machine: Machine) -> Example:
+        return Example(
+            **bag.model_dump(include={"sender", "subject", "visible", "hidden"}),
+            without=ending(bag, ()),
+            with_it=ending(bag, (machine,)),
+        )
+
+    made = {
+        machine.value: {
+            "helps": example(bags[helps], machine).model_dump(mode="json", exclude_defaults=True),
+            "fails": example(bags[fails], machine).model_dump(mode="json", exclude_defaults=True),
+        }
+        for machine, (helps, fails) in EXAMPLES.items()
+    }
+    return json.dumps(made, indent=2, ensure_ascii=False) + "\n"
+
+
 def prices() -> str:
     """What the machines cost, for the website."""
     power = {machine.value: cost for machine, cost in POWER.items()}
@@ -164,6 +231,7 @@ def prices() -> str:
 def main() -> None:
     POWER_FILE.parent.mkdir(parents=True, exist_ok=True)
     POWER_FILE.write_text(prices(), encoding="utf-8", newline="\n")
+    EXAMPLES_FILE.write_text(exported_examples(), encoding="utf-8", newline="\n")
     for number in range(1, NIGHTS + 1):
         try:
             text = exported_night(number)

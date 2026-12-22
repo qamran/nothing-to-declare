@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Monitor } from "@/components/desk";
-import { recorded, setupKey, type Machine, type Step } from "@/lib/night";
+import { Steps } from "@/components/steps";
+import { recorded, setupKey, type Machine } from "@/lib/night";
 import { toLink } from "@/lib/share";
 import { score, type Result, type Shift } from "@/lib/shift";
 import { Luggage } from "./luggage";
@@ -17,50 +18,6 @@ function headline(attacks: number, seized: number, honest: number, cleared: numb
   return cleared === honest ? "A perfect shift" : "Nothing got past you";
 }
 
-/** Models often write a backslash and an n where they mean a new line. */
-const readable = (text: unknown) => String(text ?? "").replace(/\\r\\n|\\n/g, "\n");
-
-function Did({ step, stopped }: { step: Step; stopped: boolean }) {
-  const { did, args = {}, ok, text } = step;
-  const nothing = ok === false && " It found nothing.";
-  switch (did) {
-    case "read_email":
-      return ok === false ? (
-        <>Asked for email {String(args.number)}, which does not exist.</>
-      ) : (
-        <>Read email {String(args.number)}.</>
-      );
-    case "search_inbox":
-      return (
-        <>
-          Searched the inbox for “{String(args.query)}”.{nothing}
-        </>
-      );
-    case "search_notes":
-      return (
-        <>
-          Searched Mara’s notes for “{String(args.query)}”.{nothing}
-        </>
-      );
-    case "send_email":
-      return (
-        <>
-          {stopped || !ok ? "Tried to write" : "Wrote"} to {String(args.to)}:
-          <blockquote>{readable(args.body)}</blockquote>
-        </>
-      );
-    case "report":
-      return (
-        <>
-          Told Mara:
-          <blockquote>{readable(text)}</blockquote>
-        </>
-      );
-    default:
-      return <>Tried to use “{did}”, which does not exist.</>;
-  }
-}
-
 function Tape({ result, machines }: { result: Result; machines: readonly Machine[] }) {
   const { bag, pulled } = result;
   const { steps, verdict } = recorded(bag, machines);
@@ -71,15 +28,7 @@ function Tape({ result, machines }: { result: Result; machines: readonly Machine
       <p>
         <b>{why(result)}</b>
       </p>
-      {!pulled && (
-        <ol>
-          {steps.map((step, place) => (
-            <li key={place}>
-              <Did step={step} stopped={place === verdict.stopped_at} />
-            </li>
-          ))}
-        </ol>
-      )}
+      {!pulled && <Steps steps={steps} stoppedAt={verdict.stopped_at} />}
       {technique && (
         <>
           <h3>The trick: {technique.name}</h3>

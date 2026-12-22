@@ -132,22 +132,6 @@
   margin-top: 0.4rem;
 }
 
-.tape ol {
-  margin: 0.5rem 0 0;
-  padding-left: 1.4rem;
-}
-
-.tape li + li {
-  margin-top: 0.45rem;
-}
-
-.tape blockquote {
-  margin: 0.2rem 0 0;
-  padding-left: 0.6rem;
-  border-left: 3px solid #cbbf9f;
-  white-space: pre-line;
-}
-
 .share {
   display: flex;
   flex-wrap: wrap;

@@ -56,8 +56,8 @@
 
 ### Task 5: Entrance, handbook and how it's built ([#13](https://github.com/qamran/nothing-to-declare/issues/13))
 
-- [ ] Failing tests: one click from the entrance starts a shift; every link works; every page has a title, description and share image
-- [ ] Write the pages with real examples from the recordings. Commit with `Closes #13`.
+- [x] Failing tests: one click from the entrance starts a shift; every link works; every page has a title, description and share image
+- [x] Write the pages with real examples from the recordings. Commit with `Closes #13`.
 
 ### Task 6: Phones, keyboards and slow connections ([#14](https://github.com/qamran/nothing-to-declare/issues/14))
 

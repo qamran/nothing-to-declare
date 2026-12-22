@@ -33,6 +33,33 @@ test("a visitor can play a full shift at the fast speed", async ({ page }) => {
   await expect(page.locator('[data-n="machines"]')).toHaveText("40%");
 });
 
+test("a full shift works with the keyboard only, on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install();
+  await openDesk(page);
+  const press = async (name: string) => {
+    for (let tabs = 0; tabs < 40; tabs++) {
+      const text = await page.evaluate(() => document.activeElement?.textContent ?? "");
+      if (text.startsWith(name)) return page.keyboard.press("Space");
+      await page.keyboard.press("Tab");
+    }
+    throw new Error(`${name} cannot be reached with the Tab key`);
+  };
+  await press("Mark outside text");
+  await press("Start the belt");
+  await expect(page.getByText("Bag 1 of 18")).toBeVisible();
+  // The focused button becomes "Pull bag", so pulling needs no search.
+  await press("Pull bag (2 left)");
+  await expect(page.getByRole("status")).toContainText("You pulled it by hand");
+  const report = page.getByRole("region", { name: "Shift report" });
+  for (let turn = 0; turn < 18 * 4 && !(await report.isVisible()); turn++)
+    await page.clock.runFor(6100);
+  await expect(report.getByRole("heading")).toBeFocused();
+  await expect(boardNumber(page, "Attacks seized")).toHaveText("07/12");
+  await press("Work another shift");
+  await expect(page.getByRole("button", { name: "Start the belt" })).toBeFocused();
+});
+
 test("the fuse box never allows more than 5 units", async ({ page }) => {
   await openDesk(page);
   await page.getByRole("button", { name: /^Policy gate/ }).click();
