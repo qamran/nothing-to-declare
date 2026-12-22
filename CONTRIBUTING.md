@@ -21,7 +21,7 @@ Nothing to Declare is built in five stages, called **deliverables**. Each delive
 
 ## Check your work before pushing
 
-You need Python 3.13 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. No API key is needed.
+You need Python 3.13 or newer, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. The browser tests use the Chrome on your computer. No API key is needed.
 
 ```
 python -m unittest discover -s scripts/tests
@@ -30,6 +30,7 @@ cd web
 npm ci
 npm run typecheck
 npm run build
+npm test
 cd ../api
 uv sync
 uv run ruff check .

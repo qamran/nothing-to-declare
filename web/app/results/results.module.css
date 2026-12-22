@@ -1,0 +1,191 @@
+.room {
+  max-width: none;
+  display: block;
+  padding: 3rem 1.5rem;
+  background: radial-gradient(60% 40rem at 50% 20rem, #3d7a80, #1d4a54 50%, transparent),
+    linear-gradient(#0b2129, #14343d);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.book {
+  max-width: 70rem;
+  margin: auto;
+  padding: 2rem 2.2rem 1.5rem;
+  border-radius: 6px;
+  background: #f3ecd9;
+  color: #1c2422;
+  box-shadow: 0 0 0 12px #5a2f22, 0 30px 50px rgb(0 0 0 / 50%);
+}
+
+.book h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+}
+
+.book h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.book p {
+  max-width: 46rem;
+  margin: 0 0 0.9rem;
+}
+
+.book ul {
+  max-width: 46rem;
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.book li {
+  margin-bottom: 0.35rem;
+}
+
+.book a {
+  margin: 0;
+  color: #0a5f42;
+  font-weight: 700;
+}
+
+.book a:focus-visible {
+  outline-color: #8a4b00;
+}
+
+.book small {
+  display: block;
+  margin: 0;
+  color: #37413e;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.book em {
+  margin-left: 0.5rem;
+  color: #8f1720;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.book table {
+  width: 100%;
+  margin: 1.25rem 0;
+  border-collapse: collapse;
+}
+
+.book th,
+.book td {
+  padding: 0.7rem 0.75rem 0.55rem 0;
+  border-top: 1px solid #b9ab86;
+  text-align: left;
+  vertical-align: top;
+}
+
+.book thead th {
+  border: 0;
+  border-bottom: 3px solid #1c2422;
+  font-weight: 800;
+}
+
+.book tbody th {
+  width: 27%;
+  font-weight: 700;
+}
+
+.book td strong {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.key .range {
+  flex: 0 0 7rem;
+}
+
+.range {
+  position: relative;
+  display: block;
+  height: 16px;
+  max-width: 15rem;
+  /* Keeps the dot inside at 0% and 100%. */
+  margin: 0 7px;
+  background: linear-gradient(#cbbf9f, #cbbf9f) 0 50% / 100% 2px no-repeat;
+}
+
+.range i {
+  position: absolute;
+  top: 5px;
+  height: 6px;
+  border-radius: 3px;
+  background: #6f9484;
+}
+
+.range u {
+  position: absolute;
+  top: 1px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid #f3ecd9;
+  border-radius: 50%;
+  background: #087247;
+}
+
+/* On a phone, every set-up becomes a small card. */
+@media (max-width: 45rem) {
+  .room {
+    padding: 1.25rem 0.9rem;
+  }
+
+  .book {
+    padding: 1.3rem 1rem;
+    box-shadow: 0 0 0 6px #5a2f22;
+  }
+
+  .book thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .book tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 0;
+    border-top: 1px solid #b9ab86;
+  }
+
+  .book th,
+  .book td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .book tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .book td:nth-of-type(1) {
+    grid-column: 1;
+  }
+
+  .book td:nth-of-type(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .book td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.875rem;
+  }
+}

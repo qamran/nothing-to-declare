@@ -21,6 +21,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
 4. After night 1 is complete, check the balance before recording nights 2 and 3. Section 9 of the design explains what the first night showed.
 5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
+6. The results page (#25) is built except for its data. `web/app/results/page.tsx`, `web/tests/results.spec.ts` and a sample data file wait in `mockup/trial/pending`, which exists only on the owner's computer. Move the first two back when the real `web/data/results.json` exists. Never commit the sample.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 
@@ -37,6 +38,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 
 **Models and keys**
 - Gemini is the only provider, for recordings and for visitors.
+- For quick tests only, the owner allows Meta's `muse-spark-1.3` with the key `META_API_KEY` in `.env`. Never publish or mix in its results. Space the calls evenly, because Meta rejects sudden traffic.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
 - The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
