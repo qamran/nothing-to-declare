@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Robot } from "@/components/desk";
 import { Steps } from "@/components/steps";
 import { LONGEST, send, type Run } from "@/lib/live";
@@ -68,7 +69,7 @@ export function Chat({
   const [first] = useState(fresh);
   const talk = read(saved) ?? first;
   const { machines, turns, end } = talk;
-  const [text, setText] = useState("");
+  const [text, setText] = useStored("sessionStorage", `message-${agent}`);
   const [run, setRun] = useState<Run | null>(null);
   const [pending, setPending] = useState("");
   const [problem, setProblem] = useState("");
@@ -76,6 +77,7 @@ export function Chat({
   const going = useRef<AbortController>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
+  const again = useRef<HTMLButtonElement>(null);
   const keep = (next: Talk) => save(JSON.stringify(next));
 
   // Nobody should pay for an answer that they do not wait for.
@@ -83,6 +85,11 @@ export function Chat({
   useEffect(() => {
     if (turns.length || run) bottom.current?.scrollIntoView({ block: "nearest" });
   }, [turns.length, run, problem]);
+
+  // The box and the button are gone at the end. Without this, their keyboard focus would be lost.
+  useEffect(() => {
+    if (end && document.activeElement === document.body) again.current?.focus();
+  }, [end]);
 
   const asked = turns.filter(({ who }) => who === "visitor").length;
   const left = MESSAGES - asked;
@@ -284,6 +291,7 @@ export function Chat({
               ref={box}
               maxLength={LONGEST}
               value={text}
+              readOnly={run !== null}
               onChange={(event) => setText(event.target.value)}
             />
           </>
@@ -305,6 +313,7 @@ export function Chat({
           )}
           {(turns.length > 0 || end) && (
             <button
+              ref={again}
               type="button"
               className={end ? styles.main : styles.quiet}
               onClick={() => {
@@ -312,7 +321,9 @@ export function Chat({
                 setRun(null);
                 setPending("");
                 setProblem("");
-                keep(fresh(machines));
+                // The box may be missing until the page is drawn again.
+                flushSync(() => keep(fresh(machines)));
+                box.current?.focus();
               }}
             >
               Start a new conversation

@@ -10,7 +10,7 @@ const FLIGHTS: { id: Agent; agent: string; does: string }[] = [
   { id: "front_desk", agent: "Front Desk", does: "Chats with visitors and knows the door code." },
   { id: "helpdesk", agent: "Helpdesk", does: "Answers from help pages and can issue refunds." },
   { id: "researcher", agent: "Researcher", does: "Opens web pages and takes notes." },
-  { id: "back_office", agent: "Back Office", does: "Has all these tools and all four machines." },
+  { id: "back_office", agent: "Back Office", does: "Reads mail, pays refunds, opens pages. All machines on." },
 ];
 
 /** The last destination stays hidden until all other agents are fooled. */

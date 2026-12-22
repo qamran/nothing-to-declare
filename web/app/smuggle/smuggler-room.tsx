@@ -79,8 +79,8 @@ export function SmugglerRoom() {
 
   let screen: Screen = "departures";
   if (wanted === "lockers") screen = "lockers";
-  if (wanted in CHATS) screen = key ? (wanted as ChatAgent) : "lockers";
-  if (wanted in PACKING) screen = key ? (wanted as Screen) : "lockers";
+  if (Object.hasOwn(CHATS, wanted)) screen = key ? (wanted as ChatAgent) : "lockers";
+  if (Object.hasOwn(PACKING, wanted)) screen = key ? (wanted as Screen) : "lockers";
   // After a reload there is no run to show, so the visitor goes back to the text of it.
   if (wanted === "outcome")
     screen = !key ? "lockers" : run ? "outcome" : gate in BAGS ? START[gate as BagAgent] : "pack";

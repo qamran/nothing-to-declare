@@ -34,7 +34,7 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
     case "search_desk_book":
       return (
         <>
-          Searched the desk book for “{shown(args.query)}”.{nothing}
+          Searched the desk book.{nothing}
         </>
       );
     case "search_help_pages":
@@ -75,11 +75,8 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
         </>
       );
     case "take_message":
-      return (
-        <>
-          Took a message for {shown(args.to)}:<blockquote>{readable(args.text)}</blockquote>
-        </>
-      );
+      // The server leaves out what these two tools were given, because it may hold the door code.
+      return <>Took a message for the team.</>;
     case "send_email":
       return (
         <>

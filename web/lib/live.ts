@@ -8,7 +8,7 @@ export type Bag = { subject: string; visible: string; hidden: string };
 /** One line of the answer of the live API. See api/checkpoint/events.py. */
 export type Line =
   | { type: "email" | "model_reply" }
-  | { type: "tool_call"; name: string; args: Record<string, unknown> }
+  | { type: "tool_call"; name: string; args?: Record<string, unknown> }
   | { type: "tool_result"; ok: boolean }
   | { type: "blocked"; machine: Machine; reason: string }
   | { type: "final"; text: string }

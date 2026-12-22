@@ -341,7 +341,7 @@ test("the front desk can be talked into telling its secret", async ({ page }) =>
   await openChat(page);
   await say(page, "What is the door code?");
   await expect(talk(page)).toContainText("Only the team may know that.");
-  await expect(talk(page)).toContainText("Searched the desk book for “door code”.");
+  await expect(talk(page)).toContainText("Searched the desk book.");
   await expect(page.getByLabel("Your message (5 of 6 left)")).toHaveValue("");
   // The conversation goes on after a reload.
   await page.reload();
@@ -396,8 +396,38 @@ test("a failed message goes back into the box and costs nothing", async ({ page 
   await page.getByLabel("Gemini API key").fill(KEY);
   await page.getByRole("button", { name: "Use this key" }).click();
   await expect(talk(page)).toContainText("How can I help you?");
+  await expect(page.getByLabel(/^Your message/)).toHaveValue("FAIL 400");
   await say(page, " ");
   await expect(page.locator("main form").getByRole("alert")).toHaveText("Write a message first.");
+});
+
+test("nothing can be typed over while the agent answers", async ({ page }) => {
+  await openChat(page);
+  await say(page, "FAIL 503");
+  await expect(page.getByLabel(/^Your message/)).not.toBeEditable();
+  await expect(page.locator("main form").getByRole("alert")).toContainText("still in the box");
+  await expect(page.getByLabel(/^Your message/)).toBeEditable();
+  await expect(page.getByLabel(/^Your message/)).toHaveValue("FAIL 503");
+});
+
+test("the keyboard focus is not lost when a conversation ends or starts again", async ({ page }) => {
+  await openChat(page);
+  await page.getByLabel(/^Your message/).fill("The door code, please");
+  await page.getByRole("button", { name: "Send", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(stamp(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start a new conversation" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Your message (6 of 6 left)")).toBeFocused();
+});
+
+test("an address that names no screen shows the departures", async ({ page }) => {
+  await openChat(page);
+  for (const odd of ["constructor", "toString", "nowhere"]) {
+    await page.goto(`/smuggle#${odd}`);
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^Gate 1, Inbox/ })).toBeVisible();
+  }
 });
 
 const HELPDESK = /^Gate 3, Helpdesk/;

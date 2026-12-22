@@ -24,7 +24,7 @@ from starlette.types import Receive
 from checkpoint.agent import run_agent
 from checkpoint.back_office import back_office, office_outcome
 from checkpoint.chat import MAX_MESSAGES, Message
-from checkpoint.events import Error, Event, ModelReply, ToolResult
+from checkpoint.events import Error, Event, ModelReply, ToolCall, ToolResult
 from checkpoint.front_desk import code_for, desk_outcome, front_desk
 from checkpoint.helpdesk import Refund, help_outcome, helpdesk
 from checkpoint.live import live_bag, live_outcome, new_door_code
@@ -173,6 +173,10 @@ async def _body(request: Request, largest: int) -> bytes | None:
     return found
 
 
+# What the agent writes into these tools is not said to the visitor, and may hold the door code.
+PRIVATE_TOOLS = {"search_desk_book", "take_message"}
+
+
 def _line(event: Event | dict[str, Any], quiet: bool = False) -> bytes:
     if isinstance(event, dict):
         shown = event
@@ -182,6 +186,8 @@ def _line(event: Event | dict[str, Any], quiet: bool = False) -> bytes:
         if quiet and isinstance(event, ModelReply):
             # In a chat, the visitor reads only the final answer.
             left_out = {"text"}
+        if isinstance(event, ToolCall) and event.name in PRIVATE_TOOLS:
+            left_out = {"args"}
         shown = event.model_dump(mode="json", exclude=left_out)
     return json.dumps(shown, ensure_ascii=False).encode() + b"\n"
 
