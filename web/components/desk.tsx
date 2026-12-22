@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import styles from "./desk.module.css";
 
 /** The place for the note, the monitor and the agent. */
@@ -16,9 +16,15 @@ export function Desk({ children }: { children: ReactNode }) {
 }
 
 /** A note taped to the wall by Ilse, the supervisor. */
-export function Note({ children }: { children: ReactNode }) {
+export function Note({
+  label = "Note from your supervisor",
+  children,
+}: {
+  label?: string;
+  children: ReactNode;
+}) {
   return (
-    <aside className={styles.note} aria-label="Note from your supervisor">
+    <aside className={styles.note} aria-label={label}>
       {children}
     </aside>
   );
@@ -28,15 +34,17 @@ export function Monitor({
   on,
   status,
   counter,
+  ref,
   children,
 }: {
   on: boolean;
   status: string;
   counter: string;
+  ref?: Ref<HTMLElement>;
   children: ReactNode;
 }) {
   return (
-    <section className={styles.monitor} aria-label="X-ray monitor">
+    <section ref={ref} className={styles.monitor} aria-label="X-ray monitor">
       <div className={styles.screen}>{children}</div>
       <div className={styles.plate}>
         <span>

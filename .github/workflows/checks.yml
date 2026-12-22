@@ -81,10 +81,8 @@ jobs:
           python3 ../scripts/check_live.py http://localhost:3000 \
             --version "$(node -p 'require("./package.json").version')" \
             --commit local --timeout 30
-      # Uses the Chrome that GitHub's computers already have. The results page
-      # and its test arrive together with the recorded numbers.
+      # Uses the Chrome that GitHub's computers already have.
       - name: Play through the pages in a real browser
-        if: hashFiles('web/data/results.json') != ''
         run: npm test
       - run: npm audit --audit-level=high
 

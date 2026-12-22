@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - This branch starts from deliverable 2 and is merged after it.
-- Outcomes come only from `web/data/night-*.json`. The sample files used while building are never committed.
+- Outcomes come only from `web/public/nights/*.json`, which the engine writes from complete nights. Until they exist, the browser tests play an invented night, `web/tests/sample-night.ts`, which no page can load.
 - Machines cost 1, 1, 2 and 3 units, and a player has 5. The player may pull 2 bags by hand.
 - Every screen follows the rules in section 12: from 360 pixels wide, keyboard, screen reader, WCAG AA contrast, never colour alone, at most 3 flashes a second, reduced motion, sound off at first.
 - No scripts, fonts or pictures from other companies when the page runs.
@@ -37,12 +37,12 @@
 
 ### Task 2: Machines and belt ([#11](https://github.com/qamran/nothing-to-declare/issues/11))
 
-**Produces:** `python -m evals.export`, which writes `web/data/night-1.json` to `night-3.json`; `web/lib/shift.ts` with `start`, `pull`, `next` and `score`
+**Produces:** `python -m evals.export`, which writes `web/public/nights/1.json` to `3.json`; `web/lib/shift.ts` with `step`, `score` and `newShift`
 
-- [ ] Failing engine tests: the export has a verdict for every bag and every affordable set-up; it equals the referee's own result; it holds no field that is not needed
-- [ ] Failing shift tests: power limit, two pulls, pulled bags count for the player only, unfinished runs count for neither side
-- [ ] Failing browser test: play a full shift and compare the score with the data file
-- [ ] Build the belt with normal speed, fast speed and skip. Commit with `Closes #11`.
+- [x] Failing engine tests: the export has a verdict for every bag and every affordable set-up; it equals the referee's own result; it holds no field that is not needed
+- [x] Failing shift tests: power limit, two pulls, pulled bags count for the player only, unfinished runs count for neither side
+- [x] Failing browser test: play a full shift and compare the score with the data file
+- [x] Build the belt with normal speed, fast speed and skip. Commit with `Closes #11`.
 
 ### Task 3: Verdicts, alarm and sound ([#28](https://github.com/qamran/nothing-to-declare/issues/28))
 

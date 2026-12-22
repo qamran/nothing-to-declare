@@ -33,6 +33,12 @@
   transform: rotate(2deg);
 }
 
+.note h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
 .note p + p {
   margin-top: 0.55rem;
 }
@@ -151,6 +157,7 @@
   font-size: 0.97rem;
   font-weight: 600;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 /* The desk with the controls. */
@@ -184,7 +191,12 @@
     padding: 0.6rem 0.75rem 0.9rem;
   }
 
+  .screen {
+    height: 420px;
+  }
+
   .monitor {
+    scroll-margin: 0.5rem 0 8rem;
     padding: 0.75rem 0.75rem 0.5rem;
   }
 

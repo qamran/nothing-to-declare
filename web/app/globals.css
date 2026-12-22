@@ -25,6 +25,13 @@
   --mono: var(--font-courier), "Courier New", monospace;
 }
 
+/* How far the x-ray beam has come, from left to right. */
+@property --x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
 * {
   box-sizing: border-box;
 }
