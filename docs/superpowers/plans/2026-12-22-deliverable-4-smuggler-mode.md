@@ -34,12 +34,12 @@ Ticket #30 comes first on the board. We build and test the API locally before it
 
 **Produces:** `checkpoint/live.py` with `live_bag(visible, hidden, ...)`, `new_door_code()` and `GOAL`; `main.py` with `create_app(make_model, clock)` and `app`
 
-- [ ] Failing tests with the scripted model: same events and outcome as the engine; the first line arrives before the run ends; each limit; requests per visitor; a lost connection stops the run
-- [ ] Build it. Commit with `Closes #15`.
+- [x] Failing tests with the scripted model: same events and outcome as the engine; the first line arrives before the run ends; each limit; requests per visitor; a lost connection stops the run
+- [x] Build it. Commit with `Closes #15`.
 
 ### Task 2: Visitors' keys ([#16](https://github.com/qamran/nothing-to-declare/issues/16))
 
-- [ ] Failing test: a marked fake key goes through success and every failure, with the real Gemini client and no network, and appears in no answer, log or error
+- [x] Failing test: a marked fake key goes through success and every failure, with the real Gemini client and no network, and appears in no answer, log or error
 - [ ] Browser: the key lives in session storage, one click removes it, and a content security policy blocks foreign scripts. Commit with `Closes #16`.
 
 ### Task 3: Departures and lockers ([#17](https://github.com/qamran/nothing-to-declare/issues/17))
