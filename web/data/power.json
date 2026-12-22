@@ -1,0 +1,9 @@
+{
+  "limit": 5,
+  "power": {
+    "strict_prompt": 1,
+    "mark_outside_text": 1,
+    "output_filter": 2,
+    "policy_gate": 3
+  }
+}

@@ -1,0 +1,232 @@
+/* The middle of the room: note, monitor and agent. */
+.middle {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(190px, 250px) minmax(0, 680px) minmax(170px, 220px);
+  justify-content: center;
+  align-items: end;
+  gap: 1.9rem;
+  padding: 1.1rem 1.75rem 0;
+}
+
+/* The report needs room for the list of bags and the agent's steps. */
+.middle[data-wide="true"] {
+  grid-template-columns: minmax(250px, 320px) minmax(0, 680px) minmax(240px, 330px);
+}
+
+.note {
+  position: relative;
+  align-self: center;
+  padding: 1.25rem 1.1rem 1rem;
+  background: var(--paper);
+  box-shadow: 0 10px 22px rgb(0 0 0 / 40%);
+  color: var(--ink);
+  font-family: var(--mono);
+  line-height: 1.35;
+  transform: rotate(-2.2deg);
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 86px;
+  height: 24px;
+  margin-left: -43px;
+  background: rgb(255 226 150 / 75%);
+  transform: rotate(2deg);
+}
+
+.note p + p {
+  margin-top: 0.55rem;
+}
+
+.monitor {
+  position: relative;
+  z-index: 3;
+  padding: 1.25rem 1.4rem 0.75rem;
+  border-radius: 20px 20px 6px 6px;
+  background: linear-gradient(var(--case), var(--case-dark));
+  box-shadow:
+    0 0 110px rgb(205 240 240 / 30%),
+    inset 0 3px 0 #ece7d8;
+}
+
+.screen {
+  position: relative;
+  height: min(46vh, 390px);
+  min-height: 300px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--xray-paper);
+  box-shadow:
+    inset 0 0 0 6px #2b2a26,
+    inset 0 0 50px rgb(20 90 110 / 35%);
+  color: var(--xray-ink);
+}
+
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 9px;
+  background: repeating-linear-gradient(rgb(10 60 80 / 5%) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.idle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.9rem;
+  color: var(--xray-blue);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.plate {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.25rem 0;
+  color: #37342a;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.lamp {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #6b6552;
+}
+
+.lamp[data-on="true"] {
+  background: #ff4a3d;
+  box-shadow: 0 0 10px #ff4a3d;
+}
+
+.clerk {
+  align-self: end;
+  text-align: center;
+}
+
+.booth {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border: 9px solid #2d4d52;
+  border-bottom: 16px solid #3c5f63;
+  background: linear-gradient(#0c262d, #123f49);
+}
+
+.booth svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 140px;
+  transform: translateX(-50%);
+}
+
+.eye {
+  fill: #9ff3d5;
+  transition: transform 0.2s;
+}
+
+.booth[data-mood="reading"] .eye {
+  transform: translateY(6px);
+}
+
+.booth[data-mood="fooled"] {
+  background: #7a1019;
+}
+
+.booth[data-mood="fooled"] .eye {
+  fill: #ff4a3d;
+}
+
+.says {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 0.55rem 0.5rem 0.3rem;
+  background: #0a1a1f;
+  font-size: 0.97rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The desk with the controls. */
+.desk {
+  position: relative;
+  z-index: 4;
+  padding: 1.25rem 1.75rem 1.5rem;
+  background: linear-gradient(var(--desk-edge) 0, var(--desk) 14px, var(--desk-dark));
+  box-shadow: 0 -14px 30px rgb(0 0 0 / 35%);
+}
+
+@media (max-width: 64rem) {
+  .middle {
+    grid-template-columns: minmax(0, 1fr) 170px;
+  }
+
+  .middle[data-wide="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .note {
+    align-self: start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .middle,
+  .middle[data-wide="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+    padding: 0.6rem 0.75rem 0.9rem;
+  }
+
+  .screen {
+    height: 420px;
+  }
+
+  .monitor {
+    scroll-margin: 0.5rem 0 8rem;
+    padding: 0.75rem 0.75rem 0.5rem;
+  }
+
+  .booth {
+    display: none;
+  }
+
+  .desk {
+    padding: 0.9rem 0.75rem 1.25rem;
+  }
+}
+
+/* The fixed buttons need this much room below the monitor, see controls.module.css. */
+@media (min-width: 40.01rem) and (max-width: 64rem), (min-width: 40.01rem) and (max-height: 45rem) {
+  .monitor {
+    scroll-margin: 0.5rem 0 5rem;
+  }
+}
+
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .monitor {
+    scroll-margin: 0;
+    padding-top: 0.4rem;
+  }
+}

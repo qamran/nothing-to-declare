@@ -1,0 +1,52 @@
+.board {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0.6rem 0.9rem 0.5rem;
+  border: 6px solid #2a3b3f;
+  border-top: 0;
+  background: #0a1012;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 40%);
+}
+
+.board dt {
+  color: #c9d6d2;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.board dd {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+}
+
+.flap {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 28px;
+  padding-top: 3px;
+  border-radius: 2px;
+  background: linear-gradient(#262d2f 49%, #050708 50%, #1b2123 52%);
+  color: #ffe7ae;
+  font-size: 1.15rem;
+  font-weight: 800;
+  animation: flip 0.28s;
+}
+
+@keyframes flip {
+  from {
+    transform: rotateX(90deg);
+  }
+}
+
+@media (max-width: 40rem) {
+  .flap {
+    width: 18px;
+    height: 24px;
+    font-size: 1rem;
+  }
+}

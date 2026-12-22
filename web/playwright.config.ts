@@ -4,6 +4,8 @@ const url = "http://localhost:3100";
 
 export default defineConfig({
   testDir: "tests",
+  fullyParallel: true,
+  workers: 4,
   forbidOnly: !!process.env.CI,
   use: { baseURL: url, channel: "chrome" },
   webServer: {

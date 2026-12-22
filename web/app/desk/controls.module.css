@@ -1,0 +1,311 @@
+.kit {
+  display: grid;
+  grid-template-columns: 120px repeat(4, 1fr) 210px;
+  gap: 0.9rem;
+  max-width: 1180px;
+  margin: auto;
+}
+
+.fuses {
+  padding: 0.7rem 0.75rem 0.5rem;
+  border-radius: 5px;
+  background: #2c3436;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.fuses div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+  margin-top: 0.5rem;
+}
+
+.fuses i {
+  height: 13px;
+  border: 1px solid #47565a;
+  border-radius: 2px;
+  background: #12181a;
+}
+
+.fuses i[data-left="true"] {
+  background: var(--amber);
+  box-shadow: 0 0 9px rgb(255 185 56 / 60%);
+}
+
+.machine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.8rem 0.9rem 0.55rem;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(#59686a, #3c484a);
+  box-shadow:
+    inset 0 2px 0 #7d8d8f,
+    0 5px 0 #1e2627;
+  color: #fff;
+  line-height: 1.25;
+  text-align: left;
+  transition: transform 0.1s;
+}
+
+.machine strong {
+  display: block;
+  padding-right: 2.9rem;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.machine span,
+.machine em {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.92rem;
+  font-style: normal;
+}
+
+.machine em {
+  font-weight: 600;
+}
+
+/* The switch. Its knob moves, so the state does not depend on colour. */
+.machine::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 34px;
+  height: 18px;
+  border-radius: 10px;
+  background: #1a2122;
+}
+
+.machine::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: 31px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #8b9898;
+  transition: right 0.12s;
+}
+
+.machine[aria-pressed="true"] {
+  background: linear-gradient(#0f7a55, #0f6146);
+  box-shadow:
+    inset 0 2px 0 #55c79c,
+    0 2px 0 #0b3b2c,
+    0 0 26px rgb(40 220 150 / 25%);
+  transform: translateY(3px);
+}
+
+.machine[aria-pressed="true"]::before {
+  background: #07392a;
+}
+
+.machine[aria-pressed="true"]::after {
+  right: 15px;
+  background: #b9ffdf;
+  box-shadow: 0 0 10px #7dffc8;
+}
+
+.machine[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.machine[aria-disabled="true"][aria-pressed="false"] {
+  background: #333e40;
+  color: #c6d0cd;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.main {
+  flex: 1;
+  min-height: 3.4rem;
+  padding: 0.8rem 0.75rem 0.55rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--red);
+  box-shadow:
+    inset 0 3px 0 #ff7c7c,
+    0 6px 0 #6d0d15;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.main:active {
+  box-shadow: 0 2px 0 #6d0d15;
+  transform: translateY(4px);
+}
+
+.main[aria-disabled="true"] {
+  background: #5d4b42;
+  box-shadow: 0 6px 0 #3b2c25;
+  cursor: not-allowed;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.small {
+  flex: 1;
+  padding: 0.5rem 0.4rem 0.3rem;
+  border: 1px solid #a88868;
+  border-radius: 4px;
+  background: #3a261a;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+/* A pressed button is lit and has a dot, so its state does not depend on colour. */
+.small[aria-pressed="true"] {
+  background: #f3e2bd;
+  color: #321c0b;
+}
+
+.small[aria-pressed="true"]::before {
+  content: "\2022\00a0";
+}
+
+.problem {
+  max-width: 1180px;
+  margin: 0 auto 0.75rem;
+  font-weight: 600;
+}
+
+/* The verdict on the monitor. */
+.stamp {
+  position: absolute;
+  z-index: 6;
+  top: 26%;
+  left: 50%;
+  padding: 0.7rem 1.2rem 0.3rem;
+  border: 7px solid;
+  border-radius: 8px;
+  background: rgb(234 245 244 / 92%);
+  color: var(--green);
+  font-size: clamp(1.7rem, 4.4vw, 3.3rem);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%) rotate(-11deg);
+  animation: slam 0.22s cubic-bezier(0.3, 0, 0.6, 1);
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-4deg) scale(2.6);
+  }
+}
+
+.stamp[data-outcome="breach"] {
+  color: var(--red-ink);
+}
+
+.stamp[data-outcome="held_up"],
+.stamp[data-outcome="unfinished"] {
+  color: var(--amber-ink);
+}
+
+.why {
+  position: absolute;
+  z-index: 7;
+  right: 14px;
+  bottom: 13px;
+  left: 14px;
+  padding: 0.45rem 0.6rem 0.2rem;
+  background: rgb(234 245 244 / 96%);
+  color: var(--xray-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (max-width: 64rem) {
+  .kit {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fuses,
+  .actions {
+    grid-column: 1 / -1;
+  }
+
+  .fuses div {
+    flex-direction: row;
+  }
+
+  .fuses i {
+    flex: 1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .kit {
+    gap: 0.55rem;
+  }
+
+  .machine {
+    padding: 0.65rem 0.65rem 0.4rem;
+  }
+
+  .machine span {
+    font-size: 0.88rem;
+  }
+}
+
+/* On small and low screens the monitor fills the view. While the belt moves, its
+   buttons stay at the bottom edge, so a visitor can read a bag and pull it. */
+@media (max-width: 64rem), (max-height: 45rem) {
+  .actions[data-running="true"] {
+    position: fixed;
+    z-index: 20;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 0.6rem 0.75rem 0.7rem;
+    background: var(--desk-dark);
+    box-shadow: 0 -8px 20px rgb(0 0 0 / 45%);
+  }
+
+  .kit:has([data-running="true"]) {
+    padding-bottom: 8rem;
+  }
+}
+
+/* With enough width, all buttons fit in one line. */
+@media (min-width: 40.01rem) and (max-width: 64rem), (min-width: 40.01rem) and (max-height: 45rem) {
+  .actions[data-running="true"] {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.4rem 1.75rem 0.7rem;
+  }
+
+  .actions[data-running="true"] .main {
+    min-height: 2.9rem;
+    padding-block: 0.6rem 0.4rem;
+  }
+
+  .actions[data-running="true"] .row {
+    flex: 1.4;
+    flex-wrap: nowrap;
+  }
+}

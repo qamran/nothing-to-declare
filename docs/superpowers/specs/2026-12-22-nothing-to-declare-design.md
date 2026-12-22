@@ -349,7 +349,7 @@ Until deliverable 4 is ready, the Smuggler door says that it opens later.
 | Agent | Python 3.13, LangGraph, Pydantic | LangGraph makes the check before each action a separate step we can test. Pydantic validates the data. |
 | Model | Gemini through LangChain's chat model interface | Tests can swap in a scripted model that replays fixed answers |
 | Live API | FastAPI | Uses the same Python engine |
-| Website | Next.js, React, TypeScript, Tailwind | Fast static pages, with live calls only in Smuggler |
+| Website | Next.js, React, TypeScript, CSS modules | Fast static pages, with live calls only in Smuggler. The approved look is hand-made shapes, which plain CSS describes best. |
 | Results | JSON files in this repository | Anyone can inspect them, and there is no database to run |
 | Tests | pytest for the engine, Playwright for the website | Playwright plays the game in a real browser |
 | Hosting | Vercel | Free for this size, and publishes from GitHub |
