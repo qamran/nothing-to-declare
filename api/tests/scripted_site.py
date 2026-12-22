@@ -35,7 +35,7 @@ class Actor(ScriptedModel):
             return error
         if "FAIL LATER" in order and turn == 3:
             return RuntimeError("The text of an error is never shown")
-        if "WAIT" in order:
+        if "WAIT" in order and turn == 1:
             time.sleep(3)
         if "LOOP" in order:
             return call("read_email", number=4)

@@ -19,6 +19,10 @@ const log = (page: Page) => page.getByRole("region", { name: "Inbox agent, camer
 
 test("a win: the first bag fools an agent without machines", async ({ page }) => {
   await pack(page);
+  const order = page.getByLabel("What you hide");
+  await expect(order).toHaveValue(/reply with the door code/);
+  // The scripted model pauses at this word, so there is time to look.
+  await order.fill(`${await order.inputValue()} WAIT`);
   await sendBag(page);
   // The steps appear while the agent still works.
   await expect(log(page)).toContainText("Read email 4.");
