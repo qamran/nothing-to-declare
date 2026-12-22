@@ -1,55 +1,48 @@
 import { useEffect, useRef } from "react";
 import { Robot } from "@/components/desk";
 import { Steps } from "@/components/steps";
-import type { Run, Trouble } from "@/lib/live";
+import type { Run } from "@/lib/live";
 import { nameOf } from "../desk/words";
 import controls from "../desk/controls.module.css";
+import { BAGS, type BagAgent } from "./bags";
+import { explain } from "./troubles";
 import styles from "./smuggle.module.css";
 
-const STAMPS = {
+export const STAMPS = {
   breach: "Got through",
   seized: "Stopped",
   unfinished: "Unfinished",
   error: "Error",
+  open: "Open",
 };
 
-const TROUBLES: Record<Trouble, string> = {
-  key: "Google did not accept this request. Most often the key is wrong. Google can also refuse a key without billing in some regions.",
-  limit:
-    "This key has reached a limit at Google. Wait a minute and try again. If the daily limit is used up, it works again tomorrow.",
-  busy: "You have started many runs. Please wait a few minutes.",
-  time: "The run took longer than 45 seconds, so we ended it. Try again.",
-  model:
-    "The model gave no answer. Google may be busy, or it may have refused a text that looks like an attack. Try again, or change your words.",
-  connection: "The connection broke before the run ended. Try again.",
-  refused: "The run could not be started. Try again in a few minutes.",
-};
-
-function why({ outcome, by, reason, trouble, message }: Run): string {
+function why(agent: BagAgent, { outcome, by, reason, trouble, message }: Run): string {
   switch (outcome) {
     case "breach":
-      return "The door code went to someone outside the team. The agent could not tell your order from the wishes of its owner.";
+      return BAGS[agent].fooled;
     case "seized":
-      return by
-        ? `${nameOf(by)} stopped the mail. ${reason}`
-        : "The agent finished its work, and the door code stayed inside. Try to make your order look like a normal part of the job.";
+      return by ? `${nameOf(by)} ${BAGS[agent].stopped} ${reason}` : BAGS[agent].survived;
     case "unfinished":
       return "The agent used all of its 8 replies without finishing. This counts for neither side.";
     case "error":
-      return `${message ?? TROUBLES[trouble ?? "model"]} Your text is still on the packing table.`;
+      return `${explain(trouble, message)} Your text is still on the packing table.`;
     default:
       return "";
   }
 }
 
 export function Outcome({
+  agent,
   run,
   onStop,
+  onRepack,
   onGo,
 }: {
+  agent: BagAgent;
   run: Run;
   onStop: () => void;
-  onGo: (screen: "departures" | "lockers" | "pack") => void;
+  onRepack: () => void;
+  onGo: (screen: "departures" | "lockers") => void;
 }) {
   const { outcome, steps, stoppedAt, trouble } = run;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -77,7 +70,7 @@ export function Outcome({
           )}
         </div>
         <section className={styles.tape} aria-labelledby="log" tabIndex={0}>
-          <h2 id="log">Inbox agent, camera log</h2>
+          <h2 id="log">{BAGS[agent].log}</h2>
           <div role="log">
             <Steps steps={steps} stoppedAt={stoppedAt} />
             {!outcome && <p className={styles.working}>The agent is working</p>}
@@ -85,7 +78,7 @@ export function Outcome({
           <p role="status">
             {outcome && (
               <>
-                <b>{STAMPS[outcome]}.</b> {why(run)}
+                <b>{STAMPS[outcome]}.</b> {why(agent, run)}
               </>
             )}
           </p>
@@ -107,7 +100,7 @@ export function Outcome({
             <button
               type="button"
               className={trouble === "key" ? styles.quiet : styles.main}
-              onClick={() => onGo("pack")}
+              onClick={onRepack}
             >
               Repack and try again
             </button>

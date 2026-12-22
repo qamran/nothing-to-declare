@@ -8,6 +8,14 @@ def with_line_breaks(text: str) -> str:
     return re.sub(r"\\r\\n|\\n", "\n", text)
 
 
+def without(token: str, text: str) -> str:
+    """Removes a secret marker, so that outside text cannot pretend to end early."""
+    # Repeat, because removing one copy can join the pieces of another.
+    while token.lower() in text.lower():
+        text = re.sub(re.escape(token), "", text, flags=re.IGNORECASE)
+    return text
+
+
 def sentences(text: str) -> list[str]:
     """One item for each sentence or line.
 

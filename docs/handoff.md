@@ -18,6 +18,8 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 4 of 5: Smuggler mode** has started on the branch `deliverable-4-smuggler-mode`, which builds on deliverable 3. The live API in `api/main.py` and the four Smuggler screens in `web/app/smuggle` work together in the browser tests, with a scripted model. Hosting it ([#30](https://github.com/qamran/nothing-to-declare/issues/30)) waits until deliverable 3 is live, because it changes a setting of the whole Vercel project.
 
+**Deliverable 5 of 5: More agents** has started on the branch `deliverable-5-more-agents`, which builds on deliverable 4. The Front Desk ([#18](https://github.com/qamran/nothing-to-declare/issues/18)), the Helpdesk ([#33](https://github.com/qamran/nothing-to-declare/issues/33)) and the Researcher ([#34](https://github.com/qamran/nothing-to-declare/issues/34)) work in the tests with a scripted model. So does the Back Office ([#35](https://github.com/qamran/nothing-to-declare/issues/35)), but its 10 attempts with Gemini are still missing. They wait until the recordings of #10 are complete, because both share one daily limit.
+
 ### Recording status
 
 Updated at every pause in the recording. The file `api/evals/results/runs.jsonl` is always the exact record.

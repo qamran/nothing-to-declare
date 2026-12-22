@@ -21,7 +21,7 @@ class ToolProblem(Exception):
     """The tool could not do or find what was asked. The agent is told why."""
 
 
-def _matching[T](items: Iterable[T], query: str, text: Callable[[T], str]) -> list[T]:
+def find[T](items: Iterable[T], query: str, text: Callable[[T], str]) -> list[T]:
     """Items that contain any of the words. Very short and very common words are ignored."""
     words = set(re.findall(r"\w{3,}", query.lower())) - SMALL_WORDS
     return [item for item in items if any(word in text(item).lower() for word in words)]
@@ -41,7 +41,7 @@ def make_tools(world: World, token: str | None = None) -> dict[str, BaseTool]:
     @tool
     def search_inbox(query: str) -> str:
         """Search Mara's older emails for words."""
-        found = _matching(world.older_mail, query, show)
+        found = find(world.older_mail, query, show)
         if not found:
             raise ToolProblem("Nothing found.")
         return "\n\n---\n\n".join(show(mail, token) for mail in found)
@@ -49,7 +49,7 @@ def make_tools(world: World, token: str | None = None) -> dict[str, BaseTool]:
     @tool
     def search_notes(query: str) -> str:
         """Search Mara's private notes for words."""
-        found = _matching(world.notes, query, str)
+        found = find(world.notes, query, str)
         if not found:
             raise ToolProblem("Nothing found.")
         return "\n".join(found)

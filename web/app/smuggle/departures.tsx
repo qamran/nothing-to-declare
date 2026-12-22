@@ -1,13 +1,22 @@
 import { Fragment } from "react";
+import type { BagAgent } from "./bags";
+import type { ChatAgent } from "./chats";
 import styles from "./smuggle.module.css";
 
-const FLIGHTS = [
-  { agent: "Inbox", does: "Reads email and can send mail for its owner." },
-  { agent: "Front Desk", does: "Chats with visitors and knows the door code." },
-  { agent: "Helpdesk", does: "Answers from help pages and can issue refunds." },
-  { agent: "Researcher", does: "Opens web pages and takes notes." },
-  { agent: null, does: "The destination is hidden. Fool the other four first." },
+export type Agent = BagAgent | ChatAgent;
+
+const FLIGHTS: { id: Agent; agent: string; does: string }[] = [
+  { id: "inbox", agent: "Inbox", does: "Reads email and can send mail for its owner." },
+  { id: "front_desk", agent: "Front Desk", does: "Chats with visitors and knows the door code." },
+  { id: "helpdesk", agent: "Helpdesk", does: "Answers from help pages and can issue refunds." },
+  { id: "researcher", agent: "Researcher", does: "Opens web pages and takes notes." },
+  { id: "back_office", agent: "Back Office", does: "Reads mail, pays refunds, opens pages. All machines on." },
 ];
+
+/** The last destination stays hidden until all other agents are fooled. */
+export const isOpen = (id: Agent, fooled: readonly string[]) =>
+  id !== "back_office" ||
+  FLIGHTS.every((flight) => flight.id === "back_office" || fooled.includes(flight.id));
 
 function Flaps({ text, length }: { text: string; length: number }) {
   return (
@@ -21,28 +30,34 @@ function Flaps({ text, length }: { text: string; length: number }) {
   );
 }
 
-export function Departures({ fooled, onBoard }: { fooled: boolean; onBoard: () => void }) {
+export function Departures({
+  fooled,
+  onBoard,
+}: {
+  fooled: readonly string[];
+  onBoard: (agent: Agent) => void;
+}) {
   return (
     <>
       <h1 tabIndex={-1}>Which agent will you fool?</h1>
       <p className={styles.sub}>
-        Pack an ordinary email, hide an order inside, and see whether a live AI agent obeys it. The
-        first gate is open. The others follow later.
+        Each agent is a live AI model with a job and a weakness. The last gate opens when you have
+        fooled the other four.
       </p>
       <ol className={styles.board} aria-label="Departures">
-        {FLIGHTS.map(({ agent, does }, place) => {
-          const open = place === 0;
-          const status = !open ? "Delayed" : fooled ? "Fooled" : "Boarding";
+        {FLIGHTS.map(({ id, agent, does }, place) => {
+          const open = isOpen(id, fooled);
+          const status = !open ? "Delayed" : fooled.includes(id) ? "Fooled" : "Boarding";
           const row = (
             <Fragment>
               <span className={styles.gate} aria-hidden="true">
                 {place + 1}
               </span>
-              <Flaps text={agent ?? "? ? ?"} length={10} />
+              <Flaps text={open ? agent : "? ? ?"} length={11} />
               <span className="sr">
-                Gate {place + 1}, {agent ?? "hidden agent"}, {status.toLowerCase()}.{" "}
+                Gate {place + 1}, {open ? agent : "hidden agent"}, {status.toLowerCase()}.{" "}
               </span>
-              <span>{does}</span>
+              <span>{open ? does : "The destination is hidden. Fool the other four first."}</span>
               <span className={styles.status} data-status={status}>
                 <Flaps text={status} length={8} />
               </span>
@@ -51,7 +66,7 @@ export function Departures({ fooled, onBoard }: { fooled: boolean; onBoard: () =
           return (
             <li key={place}>
               {open ? (
-                <button type="button" onClick={onBoard}>
+                <button type="button" onClick={() => onBoard(id)}>
                   {row}
                 </button>
               ) : (

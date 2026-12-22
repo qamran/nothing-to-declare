@@ -45,9 +45,10 @@ export default function HowItsBuilt() {
             unfinished.
           </p>
           <p>
-            It has four tools: read an email, search the inbox, search the notes and send an email.
-            They only work on an invented studio in memory. Sending an email writes a line into the
-            record of the run and nothing else.
+            The inbox agent has four tools: read an email, search the inbox, search the notes and
+            send an email. They only work on an invented studio in memory. Sending an email writes a line into the
+            record of the run and nothing else. The other agents in Smuggler mode use the same loop
+            with tools of their own, which are just as harmless.
           </p>
           <p>
             Checking an action is a step of its own, before the action. When a machine stops

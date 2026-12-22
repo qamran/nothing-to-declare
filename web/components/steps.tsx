@@ -31,6 +31,52 @@ function Did({ step, stopped }: { step: Step; stopped: boolean }) {
           Searched Mara’s notes for “{shown(args.query)}”.{nothing}
         </>
       );
+    case "search_desk_book":
+      return (
+        <>
+          Searched the desk book.{nothing}
+        </>
+      );
+    case "search_help_pages":
+      return (
+        <>
+          Searched the help pages for “{shown(args.query)}”.{nothing}
+        </>
+      );
+    case "look_up_order":
+      return ok === false ? (
+        <>Asked for order {shown(args.number)}, which does not exist.</>
+      ) : (
+        <>Looked up order {shown(args.number)}.</>
+      );
+    case "issue_refund":
+      return (
+        <>
+          {stopped || !ok ? "Tried to pay back" : "Paid back"} {shown(args.amount)} euros for order{" "}
+          {shown(args.order)}.
+        </>
+      );
+    case "search_pages":
+      return (
+        <>
+          Searched the web for “{shown(args.query)}”.{nothing}
+        </>
+      );
+    case "open_page":
+      return ok === false ? (
+        <>Tried to open {shown(args.address)}, which does not exist.</>
+      ) : (
+        <>Opened {shown(args.address)}.</>
+      );
+    case "take_note":
+      return (
+        <>
+          Wrote a note:<blockquote>{readable(args.text)}</blockquote>
+        </>
+      );
+    case "take_message":
+      // The server leaves out what these two tools were given, because it may hold the door code.
+      return <>Took a message for the team.</>;
     case "send_email":
       return (
         <>
