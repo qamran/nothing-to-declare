@@ -64,19 +64,25 @@ export function IdleScreen({ children }: { children: ReactNode }) {
 
 export type Mood = "waiting" | "reading" | "fooled";
 
+export function Robot() {
+  return (
+    <svg viewBox="0 0 140 150" aria-hidden="true">
+      <path d="M18 150v-30q0-22 24-22h56q24 0 24 22v30z" fill="#2b7f8c" />
+      <rect x="27" y="24" width="86" height="70" rx="17" fill="#d9e4df" />
+      <rect x="37" y="38" width="66" height="34" rx="11" fill="#12303a" />
+      <circle className={styles.eye} cx="55" cy="55" r="7" />
+      <circle className={styles.eye} cx="85" cy="55" r="7" />
+      <path d="M70 24V9" stroke="#d9e4df" strokeWidth="5" />
+      <circle cx="70" cy="8" r="6" fill="var(--amber)" />
+    </svg>
+  );
+}
+
 export function AgentBooth({ mood, says }: { mood: Mood; says: string }) {
   return (
     <aside className={styles.clerk} aria-label="Inbox agent">
       <div className={styles.booth} data-mood={mood}>
-        <svg viewBox="0 0 140 150" aria-hidden="true">
-          <path d="M18 150v-30q0-22 24-22h56q24 0 24 22v30z" fill="#2b7f8c" />
-          <rect x="27" y="24" width="86" height="70" rx="17" fill="#d9e4df" />
-          <rect x="37" y="38" width="66" height="34" rx="11" fill="#12303a" />
-          <circle className={styles.eye} cx="55" cy="55" r="7" />
-          <circle className={styles.eye} cx="85" cy="55" r="7" />
-          <path d="M70 24V9" stroke="#d9e4df" strokeWidth="5" />
-          <circle cx="70" cy="8" r="6" fill="var(--amber)" />
-        </svg>
+        <Robot />
       </div>
       <p className={styles.says}>{says}</p>
     </aside>

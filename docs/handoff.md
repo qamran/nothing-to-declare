@@ -16,7 +16,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. Everything in its [plan](superpowers/plans/2026-12-22-deliverable-3-inspector-mode.md) up to task 6 is built and tested with an invented night. When all runs exist, `uv run python -m evals.export` writes the real nights to `web/public/nights`, and three skipped browser tests start to compare them with the game. The menu in `web/components/room.tsx` then needs a link to the results page. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
-**Deliverable 4 of 5: Smuggler mode** has started on the branch `deliverable-4-smuggler-mode`, which builds on deliverable 3. The live API in `api/main.py` works and is tested. Hosting it ([#30](https://github.com/qamran/nothing-to-declare/issues/30)) waits until deliverable 3 is live, because it changes a setting of the whole Vercel project.
+**Deliverable 4 of 5: Smuggler mode** has started on the branch `deliverable-4-smuggler-mode`, which builds on deliverable 3. The live API in `api/main.py` and the four Smuggler screens in `web/app/smuggle` work together in the browser tests, with a scripted model. Hosting it ([#30](https://github.com/qamran/nothing-to-declare/issues/30)) waits until deliverable 3 is live, because it changes a setting of the whole Vercel project.
 
 ## What to do next
 

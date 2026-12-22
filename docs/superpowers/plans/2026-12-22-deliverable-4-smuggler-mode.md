@@ -40,15 +40,15 @@ Ticket #30 comes first on the board. We build and test the API locally before it
 ### Task 2: Visitors' keys ([#16](https://github.com/qamran/nothing-to-declare/issues/16))
 
 - [x] Failing test: a marked fake key goes through success and every failure, with the real Gemini client and no network, and appears in no answer, log or error
-- [ ] Browser: the key lives in session storage, one click removes it, and a content security policy blocks foreign scripts. Commit with `Closes #16`.
+- [x] Browser: the key lives in session storage, one click removes it, and a content security policy blocks foreign scripts. Commit with `Closes #16`.
 
 ### Task 3: Departures and lockers ([#17](https://github.com/qamran/nothing-to-declare/issues/17))
 
-- [ ] Failing browser tests for each key message, the flights, and a win that is remembered. Build. Commit with `Closes #17`.
+- [x] Failing browser tests for each key message, the flights, and a win that is remembered. Build. Commit with `Closes #17`.
 
 ### Task 4: Packing table and outcome ([#31](https://github.com/qamran/nothing-to-declare/issues/31))
 
-- [ ] Failing browser test: one win, one loss and one error with the scripted model; a failed run keeps the text; an attack opens from the shift report. Build. Commit with `Closes #31`.
+- [x] Failing browser test: one win, one loss and one error with the scripted model; a failed run keeps the text; an attack opens from the shift report. Build. Commit with `Closes #31`.
 
 ### Task 5: Hosting ([#30](https://github.com/qamran/nothing-to-declare/issues/30)), after deliverable 3 is live
 
