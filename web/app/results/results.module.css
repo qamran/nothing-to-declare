@@ -2,7 +2,8 @@
   max-width: none;
   display: block;
   padding: 3rem 1.5rem;
-  background: radial-gradient(60% 40rem at 50% 20rem, #3d7a80, #1d4a54 50%, transparent),
+  background:
+    radial-gradient(60% 40rem at 50% 20rem, #3d7a80, #1d4a54 50%, transparent),
     linear-gradient(#0b2129, #14343d);
   font-size: 1rem;
   line-height: 1.4;
@@ -15,7 +16,9 @@
   border-radius: 6px;
   background: #f3ecd9;
   color: #1c2422;
-  box-shadow: 0 0 0 12px #5a2f22, 0 30px 50px rgb(0 0 0 / 50%);
+  box-shadow:
+    0 0 0 12px #5a2f22,
+    0 30px 50px rgb(0 0 0 / 50%);
 }
 
 .book h1 {

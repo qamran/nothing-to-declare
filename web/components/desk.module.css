@@ -216,3 +216,17 @@
     padding: 0.9rem 0.75rem 1.25rem;
   }
 }
+
+/* The fixed buttons need this much room below the monitor, see controls.module.css. */
+@media (min-width: 40.01rem) and (max-width: 64rem), (min-width: 40.01rem) and (max-height: 45rem) {
+  .monitor {
+    scroll-margin: 0.5rem 0 5rem;
+  }
+}
+
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .monitor {
+    scroll-margin: 0;
+    padding-top: 0.4rem;
+  }
+}

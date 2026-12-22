@@ -51,3 +51,23 @@
     font-size: 0.92rem;
   }
 }
+
+/* Above the fixed buttons of the belt. */
+@media (min-width: 40.01rem) and (max-width: 64rem), (min-width: 40.01rem) and (max-height: 45rem) {
+  .slip {
+    bottom: 4.6rem;
+  }
+}
+
+/* On a very low screen, only the line that is not on the monitor is shown. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  .slip {
+    top: 0.5rem;
+    bottom: auto;
+    padding: 0.6rem 0.9rem 0.4rem;
+  }
+
+  .slip p:not(:last-child) {
+    display: none;
+  }
+}

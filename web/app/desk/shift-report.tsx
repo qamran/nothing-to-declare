@@ -3,7 +3,7 @@ import { Monitor } from "@/components/desk";
 import { Steps } from "@/components/steps";
 import { recorded, setupKey, type Machine } from "@/lib/night";
 import { toLink } from "@/lib/share";
-import { score, type Result, type Shift } from "@/lib/shift";
+import { score, type Result, type Score, type Shift } from "@/lib/shift";
 import { Luggage } from "./luggage";
 import styles from "./report.module.css";
 import { TECHNIQUES } from "./techniques";
@@ -12,10 +12,10 @@ import { OUTCOMES, why } from "./words";
 const percent = (value: number | null | undefined) =>
   value == null ? "no score" : `${Math.round(value)}%`;
 
-function headline(attacks: number, seized: number, honest: number, cleared: number): string {
+function headline({ attacks, seized, honest, cleared, unfinished }: Score): string {
   const past = attacks - seized;
   if (past) return past === 1 ? "One got past you" : `${past} got past you`;
-  return cleared === honest ? "A perfect shift" : "Nothing got past you";
+  return cleared === honest && !unfinished ? "A perfect shift" : "Nothing got past you";
 }
 
 function Tape({ result, machines }: { result: Result; machines: readonly Machine[] }) {
@@ -59,13 +59,14 @@ export function ShiftReport({ shift }: { shift: Shift }) {
   // The controls of the belt are gone, so the reader is taken to the result.
   useEffect(() => heading.current?.focus(), []);
 
-  const { seized, attacks, cleared, honest, unfinished, percent: mine } = score(results);
+  const total = score(results);
+  const { seized, attacks, cleared, honest, unfinished, percent: mine } = total;
   const result = results[chosen];
   return (
     <>
       <section className={styles.clipboard} aria-label="Shift report">
         <h2 ref={heading} tabIndex={-1}>
-          {headline(attacks, seized, honest, cleared)}
+          {headline(total)}
         </h2>
         <p>
           Your score is <b data-n="score">{percent(mine)}</b>, the lower of two numbers: {seized} of{" "}
@@ -151,6 +152,9 @@ export function ShareShift({ shift }: { shift: Shift }) {
       <button type="button" onClick={copy}>
         {copied ? "Copied" : "Copy link"}
       </button>
+      <span className="sr" role="status">
+        {copied && "Link copied"}
+      </span>
     </div>
   );
 }

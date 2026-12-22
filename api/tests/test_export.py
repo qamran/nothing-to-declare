@@ -11,6 +11,7 @@ from evals.export import (
     EXAMPLES_FILE,
     NIGHT_FILES,
     POWER_FILE,
+    WEB,
     exported_examples,
     exported_night,
     key,
@@ -119,7 +120,9 @@ def test_the_website_uses_the_engines_prices() -> None:
 @pytest.mark.parametrize("number", range(1, NIGHTS + 1))
 def test_the_website_plays_the_recorded_nights(number: int) -> None:
     file = NIGHT_FILES / f"{number}.json"
-    if not file.exists():
+    # From version 0.3.0 the game is public and needs every night.
+    version = json.loads((WEB / "package.json").read_text("utf-8"))["version"]
+    if not file.exists() and tuple(map(int, version.split("."))) < (0, 3, 0):
         pytest.skip("This night is not completely recorded yet")
     assert file.read_text(encoding="utf-8") == exported_night(number)
 

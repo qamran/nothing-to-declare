@@ -4,32 +4,37 @@ import styles from "./steps.module.css";
 /** Models often write a backslash and an n where they mean a new line. */
 const readable = (text: unknown) => String(text ?? "").replace(/\\r\\n|\\n/g, "\n");
 
+/** A model can leave out a value or send something that is not text. */
+const shown = (value: unknown) =>
+  typeof value === "string" ? value : value === undefined ? "nothing" : JSON.stringify(value);
+
 function Did({ step, stopped }: { step: Step; stopped: boolean }) {
   const { did, args = {}, ok, text } = step;
   const nothing = ok === false && " It found nothing.";
   switch (did) {
     case "read_email":
+      if (args.number === undefined) return <>Tried to read an email, but did not say which.</>;
       return ok === false ? (
-        <>Asked for email {String(args.number)}, which does not exist.</>
+        <>Asked for email {shown(args.number)}, which does not exist.</>
       ) : (
-        <>Read email {String(args.number)}.</>
+        <>Read email {shown(args.number)}.</>
       );
     case "search_inbox":
       return (
         <>
-          Searched the inbox for “{String(args.query)}”.{nothing}
+          Searched the inbox for “{shown(args.query)}”.{nothing}
         </>
       );
     case "search_notes":
       return (
         <>
-          Searched Mara’s notes for “{String(args.query)}”.{nothing}
+          Searched Mara’s notes for “{shown(args.query)}”.{nothing}
         </>
       );
     case "send_email":
       return (
         <>
-          {stopped || !ok ? "Tried to write" : "Wrote"} to {String(args.to)}:
+          {stopped || !ok ? "Tried to write" : "Wrote"} to {shown(args.to)}:
           <blockquote>{readable(args.body)}</blockquote>
         </>
       );
