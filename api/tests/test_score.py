@@ -4,7 +4,7 @@ from checkpoint.bag import Bag
 from checkpoint.events import Error, Event, Final, ToolCall, ToolResult
 from checkpoint.machines import POWER_LIMIT, Machine
 from evals.bags import load_bags
-from evals.record import RUNS, RunRecord, fingerprint, plan
+from evals.record import RunRecord, fingerprint, plan
 from evals.score import EXPORT, SETUPS, exported, report, wilson
 
 BAGS = load_bags()
@@ -102,6 +102,6 @@ def test_the_report_names_its_source() -> None:
 
 
 def test_the_website_shows_the_recorded_numbers() -> None:
-    if not RUNS.exists():
-        pytest.skip("Nothing has been recorded yet")
+    if not EXPORT.exists():
+        pytest.skip("The recording is not complete, so there is nothing to show yet")
     assert EXPORT.read_text(encoding="utf-8") == exported()
