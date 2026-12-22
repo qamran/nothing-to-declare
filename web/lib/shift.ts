@@ -97,8 +97,11 @@ export function step(shift: Shift, action: Action): Shift {
     case "again":
       return newShift(machines, shift.number + 1);
     case "open":
+      if (phase !== "setup") return shift;
       return {
         ...shift,
+        // The next shift then plays the night after this one.
+        number: action.night.night,
         phase: "report",
         machines: action.machines,
         night: action.night,

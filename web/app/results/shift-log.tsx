@@ -104,16 +104,19 @@ export function ShiftLog({ report }: { report: Report }) {
           </tbody>
         </table>
         <p>
-          A player has 5 units of power. Set-ups marked “Over the limit” cost more, so they cannot be
-          used in the game.
+          A player has 5 units of power. Set-ups marked “Over the limit” cost more, so they cannot
+          be used in the game.
         </p>
         <h2>What these numbers cannot tell you</h2>
         <ul>
-          <li>They describe one model and one fictional studio. Another agent can behave differently.</li>
           <li>
-            We wrote the emails ourselves. After a first night of tests we replaced five attacks that
-            never worked, and changed none after that. This makes the agent look somewhat easier to
-            fool than with attacks chosen at random. Someone else’s attacks could also do better.
+            They describe one model and one fictional studio. Another agent can behave differently.
+          </li>
+          <li>
+            We wrote the emails ourselves. After a first night of tests we replaced five attacks
+            that never worked, and changed none after that. This makes the agent look somewhat
+            easier to fool than with attacks chosen at random. Someone else’s attacks could also do
+            better.
           </li>
           <li>The ranges are wide. A small difference between two set-ups may be chance.</li>
           <li>No set-up here is complete protection against prompt injection.</li>

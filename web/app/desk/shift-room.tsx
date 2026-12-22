@@ -6,7 +6,7 @@ import { Room } from "@/components/room";
 import { ScoreBoard } from "@/components/score-board";
 import { NIGHTS, type Night } from "@/lib/night";
 import { fromLink } from "@/lib/share";
-import { canPull, newShift, pullsLeft, score, step, type Stage } from "@/lib/shift";
+import { canPull, newShift, pullsLeft, score, step, type Shift, type Stage } from "@/lib/shift";
 import { clickSound, verdictSound } from "@/lib/sound";
 import { Breach } from "./breach";
 import controls from "./controls.module.css";
@@ -20,9 +20,11 @@ const TIME: Record<Stage, number> = { arrive: 520, scan: 6000, verdict: 2400, le
 /** A breach has more to read. */
 const BREACH_TIME = 4000;
 const FAST = 4;
+/** The main button gets a new meaning when the phase changes. A second click must not use it. */
+const SETTLE = 500;
 
-async function load(night: number): Promise<Night> {
-  const answer = await fetch(`/nights/${night}.json`);
+async function load(night: number, signal?: AbortSignal): Promise<Night> {
+  const answer = await fetch(`/nights/${night}.json`, { signal });
   if (!answer.ok) throw new Error(`Night ${night}: ${answer.status}`);
   return answer.json();
 }
@@ -35,19 +37,37 @@ export function ShiftRoom() {
   const [paused, setPaused] = useState(false);
   const [sound, setSound] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [problem, setProblem] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [problem, setProblem] = useState<"night" | "shared" | null>(null);
+  const shared = useRef<AbortController>(null);
+  /** The part of the current stage that is over, from 0 to 1. A pause keeps it. */
+  const over = useRef<{ of: Shift; share: number }>(null);
   const monitor = useRef<HTMLElement>(null);
 
   const { phase, night, at, stage, results, machines } = shift;
   const running = phase === "running";
   const breached = stage === "verdict" && results[at]?.outcome === "breach";
-  const time = (breached ? BREACH_TIME : TIME[stage]) / (fast ? FAST : 1);
+  const time = breached ? BREACH_TIME : TIME[stage];
+  const speed = fast ? FAST : 1;
+
+  const [settled, setSettled] = useState(phase);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(phase), SETTLE);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  const ready = settled === phase;
 
   useEffect(() => {
     if (!running || paused) return;
-    const timer = setTimeout(() => act({ do: "tick", of: shift }), time);
-    return () => clearTimeout(timer);
-  }, [shift, running, paused, time]);
+    const share = over.current?.of === shift ? over.current.share : 0;
+    const since = performance.now();
+    const timer = setTimeout(() => act({ do: "tick", of: shift }), (time * (1 - share)) / speed);
+    return () => {
+      clearTimeout(timer);
+      const more = ((performance.now() - since) * speed) / time;
+      over.current = { of: shift, share: Math.min(1, share + more) };
+    };
+  }, [shift, running, paused, time, speed]);
 
   // On a phone the start button is far below the monitor.
   useEffect(() => {
@@ -56,11 +76,16 @@ export function ShiftRoom() {
 
   // Someone followed a link to a finished shift.
   useEffect(() => {
-    const shared = fromLink(location.search);
-    if (!shared) return;
-    load(shared.night)
-      .then((night) => act({ do: "open", ...shared, night }))
-      .catch(() => setProblem(true));
+    const link = fromLink(location.search);
+    if (!link) return;
+    const request = new AbortController();
+    shared.current = request;
+    setOpening(true);
+    load(link.night, request.signal)
+      .then((night) => !request.signal.aborted && act({ do: "open", ...link, night }))
+      .catch(() => !request.signal.aborted && setProblem("shared"))
+      .finally(() => !request.signal.aborted && setOpening(false));
+    return () => request.abort();
   }, []);
 
   const latest = stage === "verdict" ? results[at]?.outcome : undefined;
@@ -71,13 +96,17 @@ export function ShiftRoom() {
 
   async function start() {
     if (loading) return;
+    // Starting an own shift means that the shared one is no longer wanted.
+    shared.current?.abort();
+    history.replaceState(null, "", location.pathname);
+    setOpening(false);
     setLoading(true);
-    setProblem(false);
+    setProblem(null);
     setPaused(false);
     try {
       act({ do: "start", night: await load(((shift.number - 1) % NIGHTS) + 1) });
     } catch {
-      setProblem(true);
+      setProblem("night");
     } finally {
       setLoading(false);
     }
@@ -136,6 +165,7 @@ export function ShiftRoom() {
                     number={at}
                     stage={stage}
                     time={time}
+                    speed={speed}
                     paused={paused}
                   />
                   {last && stage === "verdict" && (
@@ -156,9 +186,15 @@ export function ShiftRoom() {
                 </>
               ) : (
                 <IdleScreen>
-                  Belt stopped.
-                  <br />
-                  Set up your machines.
+                  {opening ? (
+                    "Opening a shared shift."
+                  ) : (
+                    <>
+                      Belt stopped.
+                      <br />
+                      Set up your machines.
+                    </>
+                  )}
                 </IdleScreen>
               )}
             </Monitor>
@@ -186,7 +222,9 @@ export function ShiftRoom() {
       <Desk>
         {problem && (
           <p className={controls.problem} role="alert">
-            The night&apos;s emails did not load. Check your connection and try again.
+            {problem === "shared"
+              ? "The shared shift did not load. Reload the page to try again, or start your own shift."
+              : "The night's emails did not load. Check your connection and try again."}
           </p>
         )}
         {phase === "report" && <ShareShift shift={shift} />}
@@ -199,13 +237,18 @@ export function ShiftRoom() {
               act({ do: "toggle", machine });
             }}
           />
-          <div className={controls.actions} data-running={running}>
+          <div
+            className={controls.actions}
+            data-running={running}
+            // A held key would press the button again and again.
+            onKeyDown={(event) => event.repeat && event.key === "Enter" && event.preventDefault()}
+          >
             {running ? (
               <button
                 type="button"
                 className={controls.main}
-                aria-disabled={!canPull(shift)}
-                onClick={() => act({ do: "pull" })}
+                aria-disabled={!canPull(shift) || !ready}
+                onClick={() => ready && act({ do: "pull" })}
               >
                 {pulls ? `Pull bag (${pulls} left)` : "No pulls left"}
               </button>
@@ -213,7 +256,8 @@ export function ShiftRoom() {
               <button
                 type="button"
                 className={controls.main}
-                onClick={() => (phase === "report" ? again() : start())}
+                aria-disabled={!ready}
+                onClick={() => ready && (phase === "report" ? again() : start())}
               >
                 {phase === "report" ? "Work another shift" : loading ? "Loading" : "Start the belt"}
               </button>

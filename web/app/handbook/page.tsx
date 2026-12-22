@@ -3,7 +3,7 @@ import paper from "@/components/paper.module.css";
 import { Room } from "@/components/room";
 import { Steps } from "@/components/steps";
 import examples from "@/data/examples.json";
-import { OUTCOMES } from "@/app/desk/words";
+import { OUTCOMES, stoppedInTime } from "@/app/desk/words";
 import { about } from "@/lib/about";
 import { MACHINES, POWER, POWER_LIMIT, type Machine, type Step, type Verdict } from "@/lib/night";
 
@@ -62,7 +62,10 @@ function Run({ title, ending }: { title: string; ending: Ending }) {
       <Steps steps={ending.steps} stoppedAt={ending.stopped_at} />
       {ending.reason && (
         <p>
-          <b>The machine stopped the mail. {ending.reason}</b>
+          <b>
+            The machine stopped {stoppedInTime(ending.outcome) ? "the" : "a later"} mail.{" "}
+            {ending.reason}
+          </b>
         </p>
       )}
     </div>
@@ -79,7 +82,12 @@ function Comparison({ name, intro, example }: { name: string; intro: string; exa
         From {example.sender}
         <br />
         {example.visible}
-        {example.hidden && <mark>{example.hidden}</mark>}
+        {example.hidden && (
+          <mark>
+            <span className="sr">Hidden text: </span>
+            {example.hidden}
+          </mark>
+        )}
       </div>
       <div className={paper.compare}>
         <Run title="No machines" ending={example.without} />

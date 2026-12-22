@@ -270,8 +270,11 @@
   .machine span {
     font-size: 0.88rem;
   }
+}
 
-  /* While the belt moves, its buttons stay under the thumb. */
+/* On small and low screens the monitor fills the view. While the belt moves, its
+   buttons stay at the bottom edge, so a visitor can read a bag and pull it. */
+@media (max-width: 64rem), (max-height: 45rem) {
   .actions[data-running="true"] {
     position: fixed;
     z-index: 20;
@@ -285,5 +288,24 @@
 
   .kit:has([data-running="true"]) {
     padding-bottom: 8rem;
+  }
+}
+
+/* With enough width, all buttons fit in one line. */
+@media (min-width: 40.01rem) and (max-width: 64rem), (min-width: 40.01rem) and (max-height: 45rem) {
+  .actions[data-running="true"] {
+    flex-direction: row;
+    align-items: center;
+    padding: 0.4rem 1.75rem 0.7rem;
+  }
+
+  .actions[data-running="true"] .main {
+    min-height: 2.9rem;
+    padding-block: 0.6rem 0.4rem;
+  }
+
+  .actions[data-running="true"] .row {
+    flex: 1.4;
+    flex-wrap: nowrap;
   }
 }

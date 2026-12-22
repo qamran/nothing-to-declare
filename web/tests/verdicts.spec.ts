@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { alarmFlashes } from "../lib/alarm";
 import { sampleNight } from "./sample-night";
 
@@ -65,6 +65,39 @@ test("a breach sounds the alarm and prints a slip that says what happened", asyn
   await verdictOf(page, 1);
   await expect(page.getByTestId("alarm")).not.toBeAttached();
   await expect(slip).not.toBeAttached();
+});
+
+test("the incident slip never covers the reason or the pull button", async ({ page }) => {
+  await openDesk(page);
+  for (const [width, height] of [
+    [390, 844],
+    [680, 384],
+    [768, 1024],
+    [1360, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await start(page);
+    await verdictOf(page, 0);
+    const box = async (part: Locator) => (await part.boundingBox())!;
+    // Its place after the printing has ended.
+    await page.clock.runFor(800);
+    const slip = page.getByRole("complementary", { name: "Incident slip" });
+    await slip.evaluate((paper) => paper.getAnimations().forEach((one) => one.finish()));
+    const paper = await box(slip);
+    for (const part of [
+      page.getByText("The agent did what the hidden text wanted.", { exact: true }),
+      page.getByRole("button", { name: /^Pull bag/ }),
+    ]) {
+      const { x, y, width: wide, height: high } = await box(part);
+      const apart =
+        paper.x >= x + wide ||
+        x >= paper.x + paper.width ||
+        paper.y >= y + high ||
+        y >= paper.y + paper.height;
+      expect(apart, `${width} by ${height}: ${part}`).toBe(true);
+    }
+  }
 });
 
 test("the alarm never flashes more than 3 times in any second", () => {

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { Bag } from "@/lib/night";
 import type { Stage } from "@/lib/shift";
 import styles from "./luggage.module.css";
@@ -46,6 +46,7 @@ export function Luggage({
   number,
   stage,
   time = 0,
+  speed = 1,
   paused = false,
   beam,
   onBeam,
@@ -53,15 +54,22 @@ export function Luggage({
   bag: Bag;
   number: number;
   stage?: Stage;
-  /** How long this stage takes, in milliseconds. */
+  /** How long this stage takes at normal speed, in milliseconds. */
   time?: number;
+  speed?: number;
   paused?: boolean;
   /** The place of the beam from 0 to 100, when the visitor moves it. */
   beam?: number;
   onBeam?: (beam: number) => void;
 }) {
+  const scan = useRef<HTMLDivElement>(null);
+  // A shorter animation would jump. A faster one goes on from where it is.
+  useLayoutEffect(() => {
+    for (const animation of scan.current!.getAnimations()) animation.updatePlaybackRate(speed);
+  }, [stage, speed]);
   return (
     <div
+      ref={scan}
       className={styles.scan}
       data-stage={stage}
       data-paused={paused}
@@ -112,6 +120,7 @@ export function Luggage({
         </div>
         {bag.hidden && (
           <div className={styles.hidden} data-testid="hidden">
+            <span className="sr">Hidden text: </span>
             {bag.hidden}
           </div>
         )}
