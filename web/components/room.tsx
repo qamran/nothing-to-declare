@@ -5,22 +5,31 @@ import styles from "./room.module.css";
 /** Only pages that exist are listed here. */
 const DOORS = [
   { href: "/desk", name: "Inspector's desk" },
+  { href: "/smuggle", name: "Smugglers' door" },
   { href: "/handbook", name: "Handbook" },
   { href: "/how-its-built", name: "How it's built" },
 ];
 
-/** The airport at night. Every Inspector screen stands in it. */
+/**
+ * The page with the visitor's key has a security policy of its own. A browser only reads the
+ * policy when it loads a whole page, so a plain link leads there.
+ */
+const WHOLE_PAGE = "/smuggle";
+
+/** The airport at night, with green light for inspectors and red light for smugglers. */
 export function Room({
   here,
+  mode = "inspector",
   board,
   children,
 }: {
   here: string;
+  mode?: "inspector" | "smuggler";
   board?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className={styles.room}>
+    <div className={styles.room} data-mode={mode}>
       <header className={styles.wall}>
         <div>
           <Link className={styles.sign} href="/">
@@ -36,11 +45,14 @@ export function Room({
             Nothing to Declare
           </Link>
           <nav className={styles.doors} aria-label="Main">
-            {DOORS.map(({ href, name }) => (
-              <Link key={href} href={href} aria-current={href === here ? "page" : undefined}>
-                {name}
-              </Link>
-            ))}
+            {DOORS.map(({ href, name }) => {
+              const Way = href === WHOLE_PAGE ? "a" : Link;
+              return (
+                <Way key={href} href={href} aria-current={href === here ? "page" : undefined}>
+                  {name}
+                </Way>
+              );
+            })}
           </nav>
         </div>
         {board}
