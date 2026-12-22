@@ -10,22 +10,20 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 ## Where we are
 
-**Deliverable 1 of 5: Foundations**, on the branch `deliverable-1-foundations`, in pull request [#37](https://github.com/qamran/nothing-to-declare/pull/37). The code is finished and reviewed.
+**Deliverable 1 is finished** and live as [v0.1.0](https://github.com/qamran/nothing-to-declare/releases/tag/v0.1.0).
 
-| Ticket | State |
-|---|---|
-| [#1](https://github.com/qamran/nothing-to-declare/issues/1) Placeholder page on Vercel | Done and live at https://nothing-to-declare.vercel.app |
-| [#2](https://github.com/qamran/nothing-to-declare/issues/2) Trial of the inbox agent | Done. Closes when the branch is merged. |
-| [#3](https://github.com/qamran/nothing-to-declare/issues/3) Design document | Done and approved. Closes when the branch is merged. |
-| [#20](https://github.com/qamran/nothing-to-declare/issues/20) Issue, pull request and commit rules | Done. Closes when the branch is merged. |
-| [#6](https://github.com/qamran/nothing-to-declare/issues/6) Automatic checks | Done. The rule for `main` is active. Close it after the merge, once the checks have also passed on `main`. |
-| [#21](https://github.com/qamran/nothing-to-declare/issues/21) Releases, and shipping v0.1.0 | Built. The release and the trial rollback can only happen after the merge. |
+**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. Its draft pull request is [#38](https://github.com/qamran/nothing-to-declare/pull/38). The code has been reviewed once, before the recording, and the findings are fixed.
+
+**Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
 ## What to do next
 
-1. If pull request #37 is still open, finish task 4 of the [plan for deliverable 1](superpowers/plans/2026-12-22-deliverable-1-foundations.md): merge it, confirm that `v0.1.0` was released, try a rollback once as described in [releasing.md](releasing.md), and tick the criteria on #6 and #21.
-2. Create the branch for deliverable 2 from `main` and write its plan. It starts with [#22](https://github.com/qamran/nothing-to-declare/issues/22), the Python project and the scripted model.
-3. Build its tickets in the order given on the board.
+1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
+2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's daily limit stops it after about 240 calls, and the limit is expected to reset at 08:00 UTC, which is midnight in California.
+3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
+4. Do not change any email, prompt, tool or the studio, and do not commit while a recording runs. `api/tests/test_frozen_agent.py` guards this. If the balance is poor, change only the prices of the machines. Section 9 of the design explains why.
+5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
+6. The results page (#25) is built except for its data. `web/app/results/page.tsx`, `web/tests/results.spec.ts` and a sample data file wait in `mockup/trial/pending`, which exists only on the owner's computer. Move the first two back when the real `web/data/results.json` exists. Never commit the sample.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 
@@ -38,11 +36,13 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - `main` is the live site. Merge only finished deliverables, then check the live site.
 - A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
+- When something fails or is blocked, fix it before starting anything new.
 
 **Models and keys**
 - Gemini is the only provider, for recordings and for visitors.
+- For quick tests only, the owner allows Meta's `muse-spark-1.3` with the key `META_API_KEY` in `.env`. Never publish or mix in its results. Space the calls evenly, because Meta rejects sudden traffic.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
-- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. Never switch keys to get around a limit.
+- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
 **Writing**
 - Explain things fully, for someone who has never seen the project. Define terms, give examples and avoid vague labels.
@@ -61,6 +61,7 @@ Do not wait for these. Write your reasoning on the ticket, leave that criterion 
 ## Decisions that are easy to forget
 
 - The shift score is the lower of two percentages: attacks seized and honest requests cleared.
+- The emails stay as they are since 22 December 2026, even if an attack never works.
 - When a machine blocks an action, the run ends. This lets us work out all 16 set-ups from one set of recordings.
 - Each email is recorded three times. The game calls these three nights, and each shift replays one of them.
 - Unfinished runs and errors never count as stopped attacks.
