@@ -42,7 +42,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - Gemini is the only provider, for recordings and for visitors.
 - For quick tests only, the owner allows Meta's `muse-spark-1.3` with the key `META_API_KEY` in `.env`. Never publish or mix in its results. Space the calls evenly, because Meta rejects sudden traffic.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
-- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
+- The owner approved up to about 800 calls in total for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). It was 720 at first, and was raised on 22 December 2026 because rewritten emails and failed runs had to be recorded again. Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
 **Writing**
 - Explain things fully, for someone who has never seen the project. Define terms, give examples and avoid vague labels.
