@@ -20,7 +20,10 @@ export function Lockers({
   const field = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState("");
   const message =
-    problem || (rejected ? "Google did not accept this key. Check it, or use another one." : "");
+    problem ||
+    (rejected
+      ? "Google did not accept your last request. Check your key, or use another one."
+      : "");
   const box = (
     <div className={styles.tag}>
       <label htmlFor="key">Gemini API key</label>
@@ -70,8 +73,8 @@ export function Lockers({
           </p>
           <ul>
             <li>
-              The key stays in this browser tab and is gone when you close it. You can also remove
-              it here.
+              The key stays in this browser tab and goes when you close it. A copy of the tab, or a
+              closed tab that you open again, can still have it. To be sure, remove it here first.
             </li>
             <li>
               For each run, your browser sends it to our server, which passes it to Google. It is

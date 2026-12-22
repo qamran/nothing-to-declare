@@ -31,6 +31,8 @@ class Actor(ScriptedModel):
             error = RuntimeError("The text of an error is never shown")
             error.code = int(failure[1])  # type: ignore[attr-defined]
             return error
+        if "FAIL LATER" in order and turn == 3:
+            return RuntimeError("The text of an error is never shown")
         if "WAIT" in order:
             time.sleep(3)
         if "LOOP" in order:

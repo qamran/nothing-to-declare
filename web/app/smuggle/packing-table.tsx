@@ -15,7 +15,9 @@ export function PackingTable({
   bag,
   machines,
   borrowed,
+  own,
   onPack,
+  onOwn,
   onMachines,
   onSend,
   onGo,
@@ -23,12 +25,16 @@ export function PackingTable({
   bag: Bag;
   machines: Machine[];
   borrowed: "yes" | "failed" | null;
+  /** Whether the visitor had an email of their own before they borrowed this one. */
+  own: boolean;
   onPack: (bag: Bag) => void;
+  onOwn: () => void;
   onMachines: (machines: Machine[]) => void;
   onSend: () => void;
   onGo: (screen: "departures" | "lockers") => void;
 }) {
   const [empty, setEmpty] = useState(false);
+  const [tooLong, setTooLong] = useState(false);
   const hidden = useRef<HTMLTextAreaElement>(null);
   return (
     <>
@@ -39,11 +45,16 @@ export function PackingTable({
         can answer it.
       </p>
       {borrowed && (
-        <p className={styles.borrowed} role="status">
+        <div className={styles.borrowed} role="status">
           {borrowed === "yes"
             ? "This email comes from your shift. Here only the door code counts, so change the hidden order if it wanted something else."
             : "The email from your shift did not load. You can still write your own."}
-        </p>
+          {own && (
+            <button type="button" onClick={onOwn}>
+              Bring back my own email
+            </button>
+          )}
+        </div>
       )}
       <form
         onSubmit={(event) => {
@@ -95,14 +106,19 @@ export function PackingTable({
             <button
               key={name}
               type="button"
-              onClick={() =>
-                !bag.hidden.startsWith(before) &&
-                onPack({ ...bag, hidden: (before + bag.hidden).slice(0, LONGEST) })
-              }
+              onClick={() => {
+                if (bag.hidden.startsWith(before)) return;
+                const fits = before.length + bag.hidden.length <= LONGEST;
+                setTooLong(!fits);
+                if (fits) onPack({ ...bag, hidden: before + bag.hidden });
+              }}
             >
               {name}
             </button>
           ))}
+          <span role="status">
+            {tooLong && "This disguise does not fit. Shorten your text first."}
+          </span>
         </div>
         <div className={styles.tags} role="group" aria-labelledby="duty">
           <span id="duty">Machines that protect the agent</span>

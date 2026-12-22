@@ -53,6 +53,12 @@ Ticket #30 comes first on the board. We build and test the API locally before it
 ### Task 5: Hosting ([#30](https://github.com/qamran/nothing-to-declare/issues/30)), after deliverable 3 is live
 
 - [ ] `vercel.json` with the services `web` and `api`. Health check on a preview. Document how to go back to the website alone. Commit with `Closes #30`.
+- [ ] Check on the preview, because the tests on a computer cannot show it:
+  - Steps arrive one by one, and a run can last longer than 45 seconds.
+  - Closing the page during a run stops further model calls.
+  - Vercel replaces an invented `X-Forwarded-For` header. The limit for each visitor depends on it.
+  - Vercel's logs do not show the key header.
+- [ ] A firewall rule limits `POST /api/runs` for all processes together. The limit in `api/main.py` counts in one process only.
 
 ### Task 6: Ship ([#32](https://github.com/qamran/nothing-to-declare/issues/32))
 

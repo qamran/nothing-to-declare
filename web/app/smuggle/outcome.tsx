@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Robot } from "@/components/desk";
 import { Steps } from "@/components/steps";
 import type { Run, Trouble } from "@/lib/live";
@@ -13,12 +14,13 @@ const STAMPS = {
 };
 
 const TROUBLES: Record<Trouble, string> = {
-  key: "Google did not accept this key.",
+  key: "Google did not accept this request. Most often the key is wrong. Google can also refuse a key without billing in some regions.",
   limit:
     "This key has reached a limit at Google. Wait a minute and try again. If the daily limit is used up, it works again tomorrow.",
   busy: "You have started many runs. Please wait a few minutes.",
   time: "The run took longer than 45 seconds, so we ended it. Try again.",
-  model: "The model did not answer. This is a problem at Google, not in your email. Try again.",
+  model:
+    "The model gave no answer. Google may be busy, or it may have refused a text that looks like an attack. Try again, or change your words.",
   connection: "The connection broke before the run ended. Try again.",
   refused: "The run could not be started. Try again in a few minutes.",
 };
@@ -50,9 +52,16 @@ export function Outcome({
   onGo: (screen: "departures" | "lockers" | "pack") => void;
 }) {
   const { outcome, steps, stoppedAt, trouble } = run;
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The stop button is gone now. Without this, its keyboard focus would be lost.
+  useEffect(() => {
+    if (outcome && document.activeElement === document.body) heading.current?.focus();
+  }, [outcome]);
   return (
     <>
-      <h1 tabIndex={-1}>{outcome ? "What the camera saw" : "Your bag is on the belt"}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {outcome ? "What the camera saw" : "Your bag is on the belt"}
+      </h1>
       <div className={styles.cctv}>
         <div className={styles.camera} data-fooled={outcome === "breach"}>
           <Robot />

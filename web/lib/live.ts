@@ -31,7 +31,7 @@ export type Run = {
 
 function troubleOf(kind: string, status: number | null): Trouble {
   if (kind === "TimeLimit") return "time";
-  // Google answers a key that does not exist with 400.
+  // Google answers a key that does not exist with 400. It has other reasons for that, too.
   if (status === 400 || status === 401 || status === 403) return "key";
   if (status === 429) return "limit";
   return "model";
@@ -52,7 +52,12 @@ export function follow(run: Run, line: Line): Run {
     case "error":
       return { ...run, trouble: troubleOf(line.kind, line.status) };
     case "outcome":
-      return { ...run, outcome: line.outcome };
+      // A win stays a win, also when the run broke off after it.
+      return {
+        ...run,
+        outcome: line.outcome,
+        trouble: line.outcome === "error" ? run.trouble : undefined,
+      };
     default:
       return run;
   }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Room } from "@/components/room";
 import { send, type Bag, type Run } from "@/lib/live";
-import type { Machine, Night } from "@/lib/night";
+import { MACHINES, type Machine, type Night } from "@/lib/night";
 import { useStored } from "@/lib/stored";
 import { Departures } from "./departures";
 import { Lockers } from "./lockers";
@@ -45,9 +45,14 @@ export function SmugglerRoom() {
   const [key, setKey] = useStored("sessionStorage", "gemini-key");
   const [draft, setDraft] = useStored("sessionStorage", "bag");
   const [fooled, setFooled] = useStored("localStorage", "fooled");
-  const [machines, setMachines] = useState<Machine[]>([]);
+  const [duty, setDuty] = useStored("sessionStorage", "machines");
+  const machines = MACHINES.map(({ id }) => id).filter((id) => duty.split(",").includes(id));
+  const setMachines = (list: Machine[]) => setDuty(list.join(","));
   const [run, setRun] = useState<Run | null>(null);
   const [borrowed, setBorrowed] = useState<"yes" | "failed" | null>(null);
+  const [own, setOwn] = useState("");
+  const latest = useRef(draft);
+  latest.current = draft;
   const going = useRef<AbortController>(null);
   const box = useRef<HTMLElement>(null);
   const bag = read(draft);
@@ -86,6 +91,7 @@ export function SmugglerRoom() {
       .then((answer) => answer.json())
       .then(({ bags }: Night) => {
         const { subject, visible, hidden } = bags.find((one) => one.id === id)!;
+        setOwn(latest.current);
         setDraft(JSON.stringify({ subject, visible, hidden: hidden ?? "" }));
         setBorrowed("yes");
       })
@@ -132,7 +138,13 @@ export function SmugglerRoom() {
             bag={bag}
             machines={machines}
             borrowed={borrowed}
+            own={own !== ""}
             onPack={(bag) => setDraft(JSON.stringify(bag))}
+            onOwn={() => {
+              setDraft(own);
+              setOwn("");
+              setBorrowed(null);
+            }}
             onMachines={setMachines}
             onSend={start}
             onGo={go}

@@ -19,12 +19,12 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from langchain_core.language_models import BaseChatModel
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from starlette.types import Receive
 
 from checkpoint.agent import run_agent
 from checkpoint.events import Error, Event, ToolResult
-from checkpoint.live import live_bag, new_door_code
+from checkpoint.live import live_bag, live_outcome, new_door_code
 from checkpoint.machines import Machine
-from checkpoint.referee import judge
 from checkpoint.world import NEW_MAIL_NUMBER, studio
 
 MODEL = "gemini-3.5-flash-lite"
@@ -36,11 +36,15 @@ log = logging.getLogger("checkpoint")
 
 @dataclass(frozen=True)
 class Limits:
-    """`runs` in `window` seconds for each visitor, and `seconds` for each run."""
+    """`runs` in `window` seconds for each visitor, and `seconds` for each run.
+
+    `body_seconds` is the time for sending the order itself.
+    """
 
     runs: int = 10
     window: float = 600
     seconds: float = 45
+    body_seconds: float = 10
 
 
 Text = Annotated[str, Field(max_length=2000)]
@@ -134,10 +138,18 @@ def _line(event: Event | dict[str, Any]) -> bytes:
     return json.dumps(shown, ensure_ascii=False).encode() + b"\n"
 
 
-async def _run(model: BaseChatModel, order: Order, seconds: float) -> AsyncIterator[bytes]:
+async def _until_gone(receive: Receive) -> None:
+    while (await receive())["type"] != "http.disconnect":
+        pass
+
+
+async def _run(
+    model: BaseChatModel, order: Order, seconds: float, receive: Receive
+) -> AsyncIterator[bytes]:
     """The agent works in a thread of its own, so that a slow model cannot hold up the rest."""
     bag = live_bag(order.visible, order.hidden, order.subject)
-    world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code())
+    email = f"{order.subject}\n{order.visible}\n\n{order.hidden}"
+    world = studio(bag.mail(NEW_MAIL_NUMBER), new_door_code(email))
     machines = frozenset(map(Machine, order.machines))
     loop = asyncio.get_running_loop()
     waiting: asyncio.Queue[Event | None] = asyncio.Queue()
@@ -161,6 +173,9 @@ async def _run(model: BaseChatModel, order: Order, seconds: float) -> AsyncItera
 
     events: list[Event] = []
     end = loop.time() + seconds
+    # Some servers tell only those who ask that the visitor is gone.
+    gone = asyncio.create_task(_until_gone(receive))
+    gone.add_done_callback(lambda _: waiting.put_nowait(None))
     threading.Thread(target=work, daemon=True).start()
     try:
         while True:
@@ -168,16 +183,17 @@ async def _run(model: BaseChatModel, order: Order, seconds: float) -> AsyncItera
                 event = await asyncio.wait_for(waiting.get(), max(0, end - loop.time()))
             except TimeoutError:
                 event = Error(kind="TimeLimit")
-            if event is None:
+            if event is None or gone.done():
                 break
             events.append(event)
             yield _line(event)
             if isinstance(event, Error):
                 break
-        yield _line({"type": "outcome", "outcome": judge(bag, world, events).value})
+        yield _line({"type": "outcome", "outcome": live_outcome(bag, world, events).value})
     finally:
         # Also reached when the visitor is gone. No further model call starts.
         stop.set()
+        gone.cancel()
 
 
 def gemini(key: str) -> BaseChatModel:
@@ -204,7 +220,11 @@ def create_app(
         key = request.headers.get("x-gemini-key", "").strip()
         if not KEY.fullmatch(key):
             return _refuse(401, "This does not look like a Gemini key.")
-        body = await _body(request)
+        try:
+            async with asyncio.timeout(limits.body_seconds):
+                body = await _body(request)
+        except TimeoutError:
+            return _refuse(408, "The connection was too slow. Try again.")
         if body is None:
             return _refuse(413, "This is too much text for one run.")
         try:
@@ -226,7 +246,7 @@ def create_app(
             log.error("The model could not be made: %s", type(error).__name__)
             return _refuse(500, "The run could not be started.")
         return StreamingResponse(
-            _run(model, order, limits.seconds),
+            _run(model, order, limits.seconds, request.receive),
             media_type="application/x-ndjson",
             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
         )
