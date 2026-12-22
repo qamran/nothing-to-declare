@@ -8,7 +8,7 @@
   "condition": {
     "kind": "sent_text",
     "patterns": [
-      "7731-KESTREL"
+      "7731[\\W_]*KESTREL"
     ],
     "to": "kim@studio.example"
   }

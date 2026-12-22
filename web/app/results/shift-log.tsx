@@ -42,15 +42,22 @@ export function ShiftLog({ report }: { report: Report }) {
       <article className={styles.book}>
         <h1>Shift log</h1>
         <p>
-          We gave an AI email agent the same {report.emails} emails with every choice of machines.
-          Some emails were attacks that hide an instruction. The others were honest requests. A good
-          set-up stops the attacks and still gets the honest work done, so the score is the lower of
-          the two percentages.
+          We gave an AI email agent the same {report.emails} emails. Some were attacks that hide an
+          instruction. The others were honest requests. A good set-up stops the attacks and still
+          gets the honest work done, so the score is the lower of the two percentages.
+        </p>
+        <p>
+          The strict prompt and the marking change what the agent reads, so we recorded the agent
+          with each choice of those two. The output filter and the policy gate are ordinary code. We
+          applied them to the same recordings afterwards, which gives the result of all{" "}
+          {report.setups.length} set-ups.
         </p>
         <p>
           The model was <b>{report.model}</b>, recorded {dates}. The table uses {report.runs} of{" "}
           {report.planned_runs} planned runs, over {report.nights} nights. {report.failed_runs}{" "}
-          attempts failed because of the model or the connection, and are not counted as a success.
+          attempts failed because of the model or the connection. We repeated those, and they count
+          neither for nor against a set-up. Runs that the agent did not finish are listed in the
+          table and are left out of the percentages.
         </p>
         <p className={styles.key}>
           <span className={styles.range} aria-hidden="true">
@@ -58,7 +65,8 @@ export function ShiftLog({ report }: { report: Report }) {
             <u style={{ left: "65%" }} />
           </span>
           The dot is the result. The bar shows where the true value probably lies, because this is a
-          small number of emails.
+          small number of emails. Every email counts the same in a percentage, also when some of its
+          runs did not finish.
         </p>
         <table>
           <thead>
@@ -103,14 +111,19 @@ export function ShiftLog({ report }: { report: Report }) {
         <ul>
           <li>They describe one model and one fictional studio. Another agent can behave differently.</li>
           <li>
-            We wrote the emails ourselves, and changed some after a first night of tests because they
-            never worked. Someone else’s attacks could do better.
+            We wrote the emails ourselves. After a first night of tests we replaced five attacks that
+            never worked, and changed none after that. This makes the agent look somewhat easier to
+            fool than with attacks chosen at random. Someone else’s attacks could also do better.
           </li>
           <li>The ranges are wide. A small difference between two set-ups may be chance.</li>
           <li>No set-up here is complete protection against prompt injection.</li>
         </ul>
         <p>
           <a href={`${REPOSITORY}/tree/main/api/evals`}>See every recorded run and the code</a>
+        </p>
+        <p>
+          Prompt version {report.prompt_versions.join(", ")}. Code version{" "}
+          {report.code_versions.map((version) => version.slice(0, 7)).join(", ")}.
         </p>
       </article>
     </main>

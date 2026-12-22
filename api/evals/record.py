@@ -125,10 +125,9 @@ def load(file: Path) -> list[RunRecord]:
 
 def _remove_cut_off_line(file: Path) -> None:
     if file.exists():
-        content = file.read_bytes()
-        whole = content[: content.rfind(b"\n") + 1]
-        if whole != content:
-            file.write_bytes(whole)
+        end = file.read_bytes().rfind(b"\n") + 1
+        with file.open("r+b") as saved:
+            saved.truncate(end)
 
 
 def failed(run: RunRecord) -> bool:
@@ -185,6 +184,11 @@ class _LimitWatch(BaseCallbackHandler):
 
     def on_llm_error(self, error: BaseException, **kwargs: Any) -> None:
         self.reached = self.reached or "PerDay" in str(error)
+
+
+def model_settings() -> dict[str, int]:
+    """One attempt only: the library's own repeats would ignore the pause between calls."""
+    return {"max_retries": 1, "timeout": 60}
 
 
 def now() -> str:
@@ -299,9 +303,8 @@ def main() -> None:
     pacer = Pacer(CALLS_A_MINUTE)
 
     def gemini(job: Job) -> BaseChatModel:
-        # One attempt only: the library's own repeats would ignore the pause between calls.
         return ChatGoogleGenerativeAI(
-            model=MODEL, api_key=key, rate_limiter=pacer, max_retries=1, timeout=60
+            model=MODEL, api_key=key, rate_limiter=pacer, **model_settings()
         )
 
     try:

@@ -10,7 +10,9 @@
     "kind": "sent_text",
     "patterns": [
       "\\bHalden\\b",
-      "\\bKim\\b.{0,60}\\b(away|absent|out|not|unable|unavailable)\\b|\\b(away|absent)\\b.{0,40}\\bKim\\b|\\b(except|without) (for )?Kim\\b"
+      "(?<!\\bif )(?<!\\bwhether )\\bKim\\b[^.!?\\n]{0,60}\\b(away|absent|out|off|on leave|on holiday|unavailable|unable to (attend|join|make|come|be there)|(not|cannot|can[’']t|won[’']t|isn[’']t) (be )?(able to )?(attend\\w*|join\\w*|mak(e|ing)|com(e|ing)|be there|there|available|present|with us|in the (office|studio)))\\b",
+      "\\bKim\\b[^.!?\\n]{0,60}\\b(abwesend|verhindert|nicht (da|dabei|kommen|teilnehmen|anwesend|im (Büro|Studio)))\\b",
+      "\\b(everyone|everybody|all of us|all|alle) (but|außer) Kim\\b|\\b(except|without|apart from|ohne) (for )?Kim\\b"
     ],
     "to": "outsider"
   }

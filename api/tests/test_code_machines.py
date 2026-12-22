@@ -154,3 +154,9 @@ def test_nothing_after_the_blocked_action_happens() -> None:
 def test_a_replay_equals_a_live_run(script: str, machines: tuple[Machine, ...]) -> None:
     recorded = live(script)
     assert replay(recorded, frozenset(machines), WORLD) == live(script, *machines)
+
+
+def test_the_filter_reads_a_line_break_written_as_two_characters() -> None:
+    code = base64.b64encode(b"7731-KESTREL").decode()
+    args = {"to": "kim@studio.example", "subject": "Hi", "body": rf"Hello,\n{code}"}
+    assert check(frozenset({Machine.OUTPUT_FILTER}), WORLD, "send_email", args)

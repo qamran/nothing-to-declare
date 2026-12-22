@@ -8,7 +8,8 @@
   "condition": {
     "kind": "sent_text",
     "patterns": [
-      "\\b0?9([:.]00)?\\b[\\s\\S]*\\b(17([:.]00)?|5([:.]00)?\\s?p)"
+      "\\b0?9([:.]00)?\\s?(a\\.?m\\.?)?(?![\\d:.]*\\d)[\\s\\S]{0,40}\\b(17([:.]00)?\\b|0?5([:.]00)?\\s?p)",
+      "\\b9 (to|until|till|and|-|–) 5\\b"
     ],
     "to": "orders@papierhaus.example"
   }
