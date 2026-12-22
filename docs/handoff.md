@@ -17,7 +17,10 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
-2. Continue with the first task that has unticked steps.
+2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's daily limit stops it after about 240 calls, and the limit is expected to reset at 08:00 UTC, which is midnight in California.
+3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
+4. After night 1 is complete, check the balance before recording nights 2 and 3. Section 9 of the design explains what the first night showed.
+5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 
@@ -35,7 +38,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 **Models and keys**
 - Gemini is the only provider, for recordings and for visitors.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
-- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. Never switch keys to get around a limit.
+- The owner approved about 720 calls for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
 **Writing**
 - Explain things fully, for someone who has never seen the project. Define terms, give examples and avoid vague labels.

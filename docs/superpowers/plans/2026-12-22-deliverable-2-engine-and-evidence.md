@@ -111,8 +111,8 @@
 
 ### Task 8: Record the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10))
 
-- [ ] **Step 1:** Record 4 runs, read them in full and compare them with the referee
-- [ ] **Step 2:** Record the rest, about 50 minutes at the rate limit. Repeat runs that ended in an error, and count them.
+- [x] **Step 1:** Record 4 runs, read them in full and compare them with the referee
+- [ ] **Step 2:** Record the rest, one night at a time. Google allowed about 240 calls on the first day, so this takes several days. Repeat runs that ended in an error, and count them.
 - [ ] **Step 3:** Search the results for the key and for personal data. Commit with `Refs #10`.
 - [ ] **Step 4:** Put 20 outcomes on the ticket for the owner to compare. Do not wait.
 
