@@ -40,6 +40,10 @@ All three branches are built, contain nights 1 and 2, and pass their tests. Each
 
 A rehearsal on 22 December 2026 with the two real nights worked: the game gave the recorded scores and the results page showed the right numbers.
 
+**Hosting test for deliverable 4** ([#30](https://github.com/qamran/nothing-to-declare/issues/30)): the website and the API built together on Vercel on 22 December 2026, as the private preview `dpl_Wa1QNf5oEZ7vWS5GgrLEHzuihs5L` (<https://nothing-to-declare-o4iho3mz3-qamran.vercel.app>). The Root Directory was cleared for under a minute with the owner's approval and is `web` again. The preview has not been opened or tested yet: Chrome was not connected, and `vercel curl` would add a bypass secret to the project, which the owner has not approved. Still to check, with an invented key only: the pages, `/api/health`, streaming, that an invented `X-Forwarded-For` is replaced, and that the key does not appear in the logs. The steps are in `docs/releasing.md` on the branch `deliverable-4-smuggler-mode`.
+
+Before night 3, ask the owner whether the laptop's fan is attached.
+
 ## What to do next
 
 1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
