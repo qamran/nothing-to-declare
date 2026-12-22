@@ -25,12 +25,13 @@ Updated at every pause in the recording. The file `api/evals/results/runs.jsonl`
 | Before 08:00 | 43 | First session, with rewritten emails still to record |
 | 08:22 | 55 | Google's service was unavailable (error 503), so the recorder stopped after four errors in a row. 17 runs of night 1 were still missing. It was set to retry after a pause. |
 | 08:31 | 71 | Night 1 is complete except for `bookkeeper-three-steps` with mark outside text, which met error 503 every time. Balance looked at, prices unchanged. Night 2 was started next. |
+| 08:53 | 144 | Nights 1 and 2 are complete. 17 failed attempts so far, all repeated. Nothing is recording. |
 
-**Balance after night 1:** no machine that costs 1 unit is best on both percentages. Strict prompt seized 75% and cleared 100%, and the policy gate seized 92% and cleared 83%. The best score, 83%, costs 2 units (strict prompt with mark outside text). The decision waits for all three nights.
+**Balance after two nights:** no machine that costs 1 unit is best on both percentages. Strict prompt (1 unit) seized 75% and cleared 100%. Strict prompt with mark outside text (2 units) scored 79%. The best score, 83%, costs 3 units (policy gate: seized 88%, cleared 83%). Spending 4 units on strict prompt with the policy gate seized 100%, but the score stays at 83%. The decision waits for all three nights.
 
-**Calls:** 387 of the approved 800 or so were used by 08:31. A run with the current emails needs about 4 calls, not 3.3, so nights 2 and 3 need about 580 more and the total would be about 970. Night 2 fits. **Night 3 needs the owner to approve a higher limit first.**
+**Calls:** 688 were used by 08:53, of which about 443 count towards the daily limit of 22 December. A run with the current emails needs about 4 calls, not 3.3, so night 3 needs about 290 more and the total will be about 980. The owner therefore raised the limit to about 1,050 on 22 December 2026.
 
-Next: finish night 2, get the owner's answer about the limit, record night 3, then decide on the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)).
+Next: record night 3 on 23 December after 08:00 UTC, then decide on the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)).
 
 ## What to do next
 
@@ -58,7 +59,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - Gemini is the only provider, for recordings and for visitors.
 - For quick tests only, the owner allows Meta's `muse-spark-1.3` with the key `META_API_KEY` in `.env`. Never publish or mix in its results. Space the calls evenly, because Meta rejects sudden traffic.
 - The owner's key is in `.env`, which git ignores. Use it only on the owner's computer. Never print it, commit it, or add it to GitHub or Vercel.
-- The owner approved up to about 800 calls in total for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). It was 720 at first, and was raised on 22 December 2026 because rewritten emails and failed runs had to be recorded again. Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
+- The owner approved up to about 1,050 calls in total for the recordings in [#10](https://github.com/qamran/nothing-to-declare/issues/10). It was 720 at first. On 22 December 2026 it was raised to 800, because rewritten emails and failed runs had to be recorded again, and then to 1,050, because a run needs about 4 calls and not 3.3. Stay under the rate limit, which was 15 calls a minute in the trial. There is also a daily limit. Never switch keys to get around a limit.
 
 **Writing**
 - Explain things fully, for someone who has never seen the project. Define terms, give examples and avoid vague labels.
