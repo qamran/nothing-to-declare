@@ -4,7 +4,12 @@ import { chromium } from "@playwright/test";
 
 const [folder, page_, ...widths] = process.argv.slice(2);
 const path = `/${page_}`;
-const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--port", "3101"]);
+const next = spawn(process.execPath, [
+  "node_modules/next/dist/bin/next",
+  "start",
+  "--port",
+  "3101",
+]);
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   await new Promise((ready) => next.stdout.on("data", (text) => /Ready/.test(text) && ready()));

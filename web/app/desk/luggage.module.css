@@ -2,6 +2,8 @@
 .scan {
   position: absolute;
   inset: 0;
+  /* A finger moves the beam sideways and still scrolls the page up and down. */
+  touch-action: pan-y;
 }
 
 .scan[data-stage="arrive"] {

@@ -13,7 +13,8 @@ function running(...plugged: Parameters<typeof machines>): Shift {
 
 /** Lets the belt run until the given bag is being scanned. */
 function until(shift: Shift, bag: number): Shift {
-  while (!(shift.at === bag && shift.stage === "scan")) shift = step(shift, { do: "tick", of: shift });
+  while (!(shift.at === bag && shift.stage === "scan"))
+    shift = step(shift, { do: "tick", of: shift });
   return shift;
 }
 
@@ -30,7 +31,9 @@ test("machines cannot cost more than 5 units", () => {
 
 test("machines cannot be changed while the belt moves", () => {
   const shift = running("strict_prompt");
-  expect(step(shift, { do: "toggle", machine: "strict_prompt" }).machines).toEqual(["strict_prompt"]);
+  expect(step(shift, { do: "toggle", machine: "strict_prompt" }).machines).toEqual([
+    "strict_prompt",
+  ]);
 });
 
 test("a whole shift gives the recorded outcome of every bag", () => {

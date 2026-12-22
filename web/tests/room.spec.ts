@@ -21,7 +21,8 @@ test("nothing moves when the visitor asks for less motion", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/desk");
   const moving = await page.evaluate(
-    () => document.getAnimations().filter((one) => Number(one.effect?.getTiming().duration) > 1).length,
+    () =>
+      document.getAnimations().filter((one) => Number(one.effect?.getTiming().duration) > 1).length,
   );
   expect(moving).toBe(0);
 });

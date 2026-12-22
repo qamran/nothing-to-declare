@@ -43,7 +43,9 @@
   border: 0;
   border-radius: 6px;
   background: linear-gradient(#59686a, #3c484a);
-  box-shadow: inset 0 2px 0 #7d8d8f, 0 5px 0 #1e2627;
+  box-shadow:
+    inset 0 2px 0 #7d8d8f,
+    0 5px 0 #1e2627;
   color: #fff;
   line-height: 1.25;
   text-align: left;
@@ -95,7 +97,10 @@
 
 .machine[aria-pressed="true"] {
   background: linear-gradient(#0f7a55, #0f6146);
-  box-shadow: inset 0 2px 0 #55c79c, 0 2px 0 #0b3b2c, 0 0 26px rgb(40 220 150 / 25%);
+  box-shadow:
+    inset 0 2px 0 #55c79c,
+    0 2px 0 #0b3b2c,
+    0 0 26px rgb(40 220 150 / 25%);
   transform: translateY(3px);
 }
 
@@ -131,7 +136,9 @@
   border: 0;
   border-radius: 6px;
   background: var(--red);
-  box-shadow: inset 0 3px 0 #ff7c7c, 0 6px 0 #6d0d15;
+  box-shadow:
+    inset 0 3px 0 #ff7c7c,
+    0 6px 0 #6d0d15;
   color: #fff;
   font-size: 1.25rem;
   font-weight: 900;

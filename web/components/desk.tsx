@@ -2,8 +2,12 @@ import type { ReactNode, Ref } from "react";
 import styles from "./desk.module.css";
 
 /** The place for the note, the monitor and the agent. */
-export function Middle({ children }: { children: ReactNode }) {
-  return <main className={styles.middle}>{children}</main>;
+export function Middle({ wide = false, children }: { wide?: boolean; children: ReactNode }) {
+  return (
+    <main className={styles.middle} data-wide={wide}>
+      {children}
+    </main>
+  );
 }
 
 /** The wooden desk at the bottom. It holds the controls. */
@@ -16,15 +20,9 @@ export function Desk({ children }: { children: ReactNode }) {
 }
 
 /** A note taped to the wall by Ilse, the supervisor. */
-export function Note({
-  label = "Note from your supervisor",
-  children,
-}: {
-  label?: string;
-  children: ReactNode;
-}) {
+export function Note({ children }: { children: ReactNode }) {
   return (
-    <aside className={styles.note} aria-label={label}>
+    <aside className={styles.note} aria-label="Note from your supervisor">
       {children}
     </aside>
   );
@@ -35,12 +33,14 @@ export function Monitor({
   status,
   counter,
   ref,
+  controls,
   children,
 }: {
   on: boolean;
   status: string;
   counter: string;
   ref?: Ref<HTMLElement>;
+  controls?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -53,6 +53,7 @@ export function Monitor({
         </span>
         <span>{counter}</span>
       </div>
+      {controls}
     </section>
   );
 }

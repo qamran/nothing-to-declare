@@ -40,7 +40,9 @@ export type Action =
   | { do: "tick"; of: Shift }
   | { do: "pull" }
   | { do: "skip" }
-  | { do: "again" };
+  | { do: "again" }
+  /** Goes straight to the report of a shift that someone shared. */
+  | { do: "open"; night: Night; machines: Machine[]; pulled: number[] };
 
 export function newShift(machines: Machine[], number = 1): Shift {
   return {
@@ -57,8 +59,10 @@ export function newShift(machines: Machine[], number = 1): Shift {
 export const power = (machines: readonly Machine[]) =>
   machines.reduce((sum, machine) => sum + POWER[machine], 0);
 
+export const withinLimit = (machines: readonly Machine[]) => power(machines) <= POWER_LIMIT;
+
 export const affordable = (machines: readonly Machine[], extra: Machine) =>
-  power(machines) + POWER[extra] <= POWER_LIMIT;
+  withinLimit([...machines, extra]);
 
 export const pullsLeft = (shift: Shift) =>
   PULLS - shift.results.filter((result) => result.pulled).length;
@@ -92,6 +96,16 @@ export function step(shift: Shift, action: Action): Shift {
       return phase === "setup" ? { ...shift, phase: "running", night: action.night } : shift;
     case "again":
       return newShift(machines, shift.number + 1);
+    case "open":
+      return {
+        ...shift,
+        phase: "report",
+        machines: action.machines,
+        night: action.night,
+        results: action.night.bags.map((bag, place) =>
+          action.pulled.includes(place) ? pulledOut(bag) : inspected(bag, action.machines),
+        ),
+      };
   }
   if (phase !== "running" || !night) return shift;
   switch (action.do) {

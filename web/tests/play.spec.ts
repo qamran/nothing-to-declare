@@ -21,7 +21,7 @@ test("a visitor can play a full shift at the fast speed", async ({ page }) => {
   await page.getByRole("button", { name: "Fast belt" }).click();
   await start(page);
   await expect(page.getByText("Bag 1 of 18")).toBeVisible();
-  const report = page.getByRole("heading", { level: 2 });
+  const report = page.getByRole("region", { name: "Shift report" }).getByRole("heading");
   // One turn is a little longer than the longest stage. Each bag has four stages.
   for (let turn = 0; turn < 18 * 4 && !(await report.isVisible()); turn++)
     await page.clock.runFor(1600);

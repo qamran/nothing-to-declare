@@ -85,7 +85,11 @@ test("the alarm on the page follows the measured pattern", async ({ page }) => {
       at: frame.computedOffset,
       opacity: Number(frame.opacity),
     }));
-    return { duration: Number(effect.getTiming().duration), runs: effect.getTiming().iterations, frames };
+    return {
+      duration: Number(effect.getTiming().duration),
+      runs: effect.getTiming().iterations,
+      frames,
+    };
   });
   expect(shown.duration).toBe(alarmFlashes.duration);
   expect(shown.runs).toBe(1);
@@ -104,14 +108,15 @@ test("with less motion, the alarm does not flash or shake", async ({ page }) => 
   await expect(page.getByRole("complementary", { name: "Incident slip" })).toBeVisible();
   const moving = await page.evaluate(
     () =>
-      document
-        .getAnimations()
-        .filter((one) => Number(one.effect?.getComputedTiming().duration) > 1).length,
+      document.getAnimations().filter((one) => Number(one.effect?.getComputedTiming().duration) > 1)
+        .length,
   );
   expect(moving).toBe(0);
 });
 
-test("sound is off until the visitor turns it on, and can be turned off again", async ({ page }) => {
+test("sound is off until the visitor turns it on, and can be turned off again", async ({
+  page,
+}) => {
   await openDesk(page);
   const sound = page.getByRole("button", { name: "Sound" });
   await expect(sound).toHaveAttribute("aria-pressed", "false");

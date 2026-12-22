@@ -4,7 +4,8 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   overflow-x: clip;
-  background: radial-gradient(60% 55% at 50% 46%, var(--wall-light), var(--wall-mid) 38%, transparent 75%),
+  background:
+    radial-gradient(60% 55% at 50% 46%, var(--wall-light), var(--wall-mid) 38%, transparent 75%),
     linear-gradient(var(--wall-dark), var(--wall));
 }
 

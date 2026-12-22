@@ -9,6 +9,11 @@
   padding: 1.1rem 1.75rem 0;
 }
 
+/* The report needs room for the list of bags and the agent's steps. */
+.middle[data-wide="true"] {
+  grid-template-columns: minmax(250px, 320px) minmax(0, 680px) minmax(240px, 330px);
+}
+
 .note {
   position: relative;
   align-self: center;
@@ -33,12 +38,6 @@
   transform: rotate(2deg);
 }
 
-.note h2 {
-  margin-bottom: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.15;
-}
-
 .note p + p {
   margin-top: 0.55rem;
 }
@@ -49,7 +48,9 @@
   padding: 1.25rem 1.4rem 0.75rem;
   border-radius: 20px 20px 6px 6px;
   background: linear-gradient(var(--case), var(--case-dark));
-  box-shadow: 0 0 110px rgb(205 240 240 / 30%), inset 0 3px 0 #ece7d8;
+  box-shadow:
+    0 0 110px rgb(205 240 240 / 30%),
+    inset 0 3px 0 #ece7d8;
 }
 
 .screen {
@@ -59,7 +60,9 @@
   overflow: hidden;
   border-radius: 14px;
   background: var(--xray-paper);
-  box-shadow: inset 0 0 0 6px #2b2a26, inset 0 0 50px rgb(20 90 110 / 35%);
+  box-shadow:
+    inset 0 0 0 6px #2b2a26,
+    inset 0 0 50px rgb(20 90 110 / 35%);
   color: var(--xray-ink);
 }
 
@@ -174,6 +177,10 @@
     grid-template-columns: minmax(0, 1fr) 170px;
   }
 
+  .middle[data-wide="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .monitor {
     grid-column: 1 / -1;
     order: -1;
@@ -185,7 +192,8 @@
 }
 
 @media (max-width: 40rem) {
-  .middle {
+  .middle,
+  .middle[data-wide="true"] {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.1rem;
     padding: 0.6rem 0.75rem 0.9rem;

@@ -51,8 +51,8 @@
 
 ### Task 4: Shift report and x-ray ([#12](https://github.com/qamran/nothing-to-declare/issues/12))
 
-- [ ] Failing browser test: open all 18 emails with the keyboard; each shows the hidden text, the agent's steps and what stopped it; a shared link opens the same shift and holds only the machines, night and pulled bags
-- [ ] Build them. Commit with `Closes #12`.
+- [x] Failing browser test: open all 18 emails with the keyboard; each shows the hidden text, the agent's steps and what stopped it; a shared link opens the same shift and holds only the machines, night and pulled bags
+- [x] Build them. Commit with `Closes #12`.
 
 ### Task 5: Entrance, handbook and how it's built ([#13](https://github.com/qamran/nothing-to-declare/issues/13))
 
