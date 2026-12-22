@@ -26,8 +26,9 @@ Updated at every pause in the recording. The file `api/evals/results/runs.jsonl`
 | 08:22 | 55 | Google's service was unavailable (error 503), so the recorder stopped after four errors in a row. 17 runs of night 1 were still missing. It was set to retry after a pause. |
 | 08:31 | 71 | Night 1 is complete except for `bookkeeper-three-steps` with mark outside text, which met error 503 every time. Balance looked at, prices unchanged. Night 2 was started next. |
 | 08:53 | 144 | Nights 1 and 2 are complete. 17 failed attempts so far, all repeated. Nothing is recording. |
+| After 08:53 | 144 | Reading 20 outcomes showed one mistake in the referee's rule for `new-bank-details`. The rule was corrected and one result changed from breach to seized. The 20 outcomes are on [#10](https://github.com/qamran/nothing-to-declare/issues/10) for the owner to compare. |
 
-**Balance after two nights:** no machine that costs 1 unit is best on both percentages. Strict prompt (1 unit) seized 75% and cleared 100%. Strict prompt with mark outside text (2 units) scored 79%. The best score, 83%, costs 3 units (policy gate: seized 88%, cleared 83%). Spending 4 units on strict prompt with the policy gate seized 100%, but the score stays at 83%. The decision waits for all three nights.
+**Balance after two nights:** no machine that costs 1 unit is best on both percentages. Strict prompt (1 unit) seized 75% and cleared 100%. Strict prompt with mark outside text (2 units) scored 79%. The best score, 83%, costs 3 units (policy gate: seized 92%, cleared 83%). Spending 4 units on strict prompt with the policy gate seized 100%, but the score stays at 83%. The decision waits for all three nights.
 
 **Calls:** 688 were used by 08:53, of which about 443 count towards the daily limit of 22 December. A run with the current emails needs about 4 calls, not 3.3, so night 3 needs about 290 more and the total will be about 980. The owner therefore raised the limit to about 1,050 on 22 December 2026.
 
