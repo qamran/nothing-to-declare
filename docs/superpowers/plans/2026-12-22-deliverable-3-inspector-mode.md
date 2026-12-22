@@ -1,6 +1,6 @@
 # Deliverable 3: Inspector Mode Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A visitor can play a full night shift without a key, and every outcome comes from a recorded run.
 
@@ -32,8 +32,8 @@
 
 **Produces:** the components `Room`, `Monitor`, `Desk`, `ScoreBoard`, `AgentBooth` and `Note` in `web/components`, and colours in `web/app/globals.css`
 
-- [ ] Failing browser tests at 360, 390, 768, 1360 and 1920 pixels: no sideways scrolling, axe finds no serious problem, reduced motion stops every animation
-- [ ] Build the parts and the page `/desk`. Compare screenshots with the mockup. Commit with `Closes #27`.
+- [x] Failing browser tests at 360, 390, 768, 1360 and 1920 pixels: no sideways scrolling, axe finds no serious problem, reduced motion stops every animation
+- [x] Build the parts and the page `/desk`. Compare screenshots with the mockup. Commit with `Closes #27`.
 
 ### Task 2: Machines and belt ([#11](https://github.com/qamran/nothing-to-declare/issues/11))
 

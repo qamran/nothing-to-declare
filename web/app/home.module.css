@@ -1,0 +1,30 @@
+.home {
+  min-height: 100vh;
+  padding: 2rem max(2rem, 50vw - 28rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background: #00704a;
+  color: #fff;
+  font-size: 1.2rem;
+  line-height: 1.5;
+}
+
+.home h1 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: clamp(2.6rem, 8vw, 5.5rem);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+
+.home p {
+  margin: 0 0 0.5rem;
+}
+
+.home a,
+.home small {
+  margin-top: 1.25rem;
+  font-weight: 600;
+}

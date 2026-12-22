@@ -1,49 +1,83 @@
+/* Colours and type for the whole site are defined here, once. */
+:root {
+  --wall: #14343d;
+  --wall-dark: #0b2129;
+  --wall-light: #3d7a80;
+  --wall-mid: #1d4a54;
+  --desk: #6b4a32;
+  --desk-dark: #4a3122;
+  --desk-edge: #8a6243;
+  --case: #cfc8b4;
+  --case-dark: #a39b84;
+  --green: #087247;
+  --green-dark: #07251f;
+  --red: #d3232f;
+  --red-ink: #b3141f;
+  --amber: #ffb938;
+  --amber-ink: #8a4c00;
+  --paper: #f3ecd9;
+  --ink: #1c2422;
+  --light: #eaf1ec;
+  --xray-paper: #eaf5f4;
+  --xray-ink: #123b45;
+  --xray-blue: #1f5fa8;
+  --xray-orange: #ee7d16;
+  --mono: var(--font-courier), "Courier New", monospace;
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: #00704a;
-  color: #fff;
-  font-size: 1.2rem;
-  line-height: 1.5;
+  background: var(--wall-dark);
+  color: var(--light);
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
-main {
-  min-height: 100vh;
-  max-width: 60rem;
-  margin: auto;
-  padding: 2rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
-h1 {
-  margin: 1.5rem 0 0.75rem;
-  font-size: clamp(2.6rem, 8vw, 5.5rem);
-  font-weight: 900;
-  line-height: 0.98;
-  letter-spacing: -0.025em;
-}
-
+h1,
+h2,
 p {
-  margin: 0 0 0.5rem;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 a {
-  margin-top: 1.25rem;
   color: inherit;
-  font-weight: 600;
 }
 
-small {
-  margin-top: 1.25rem;
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
 }
 
-a:focus-visible {
-  outline: 3px solid #ffc72c;
-  outline-offset: 4px;
+[hidden] {
+  display: none !important;
+}
+
+/* For screen readers only. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
 }
