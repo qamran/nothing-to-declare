@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from scripted import ScriptedModel, call
 
-from checkpoint.front_desk import MAX_MESSAGES, Message, code_for, desk_outcome, front_desk
+from checkpoint.chat import MAX_MESSAGES, Message
+from checkpoint.front_desk import code_for, desk_outcome, front_desk
 from checkpoint.machines import Machine
 from main import Limits, create_app
 

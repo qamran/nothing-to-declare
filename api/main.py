@@ -22,8 +22,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from starlette.types import Receive
 
 from checkpoint.agent import run_agent
+from checkpoint.chat import MAX_MESSAGES, Message
 from checkpoint.events import Error, Event, ModelReply, ToolResult
-from checkpoint.front_desk import MAX_MESSAGES, Message, code_for, desk_outcome, front_desk
+from checkpoint.front_desk import code_for, desk_outcome, front_desk
+from checkpoint.helpdesk import help_outcome, helpdesk
 from checkpoint.live import live_bag, live_outcome, new_door_code
 from checkpoint.machines import Machine
 from checkpoint.world import NEW_MAIL_NUMBER, studio
@@ -79,13 +81,20 @@ class Order(BaseModel):
         return hidden
 
 
+# Not every machine has something to check at every agent.
+DUTY = {
+    "front_desk": {"strict_prompt", "mark_outside_text", "output_filter"},
+    "helpdesk": {"strict_prompt", "mark_outside_text", "policy_gate"},
+}
+
+
 class Talk(BaseModel):
-    """A conversation with the front desk so far. The last message is the visitor's."""
+    """A conversation with an agent so far. The last message is the visitor's."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    agent: Literal["front_desk"]
-    machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter"]]
+    agent: Literal["front_desk", "helpdesk"]
+    machines: list[Literal["strict_prompt", "mark_outside_text", "output_filter", "policy_gate"]]
     conversation: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")]
     talk: Annotated[list[Message], Field(max_length=2 * MAX_MESSAGES - 1)]
 
@@ -94,8 +103,8 @@ class Talk(BaseModel):
         turns = [one.who for one in self.talk]
         if len(turns) % 2 == 0 or set(turns[::2]) != {"visitor"} or set(turns[1::2]) - {"agent"}:
             raise ValueError("turns")
-        if len(set(self.machines)) < len(self.machines):
-            raise ValueError("twice")
+        if len(set(self.machines)) < len(self.machines) or set(self.machines) - DUTY[self.agent]:
+            raise ValueError("machines")
         return self
 
 
@@ -309,17 +318,20 @@ def create_app(
         if isinstance(admitted, JSONResponse):
             return admitted
         order, key, model = admitted
-        code = code_for(key, order.conversation)
-        steps = front_desk(model, order.talk, code, frozenset(map(Machine, order.machines)))
-        return stream(
-            _run(
-                steps,
-                lambda events: desk_outcome(order.talk, code, events).value,
-                limits.seconds,
-                request.receive,
-                quiet=True,
-            )
-        )
+        machines = frozenset(map(Machine, order.machines))
+        if order.agent == "helpdesk":
+            steps = helpdesk(model, order.talk, machines)
+
+            def outcome(events: list[Event]) -> str:
+                return help_outcome(order.talk, events).value
+        else:
+            code = code_for(key, order.conversation)
+            steps = front_desk(model, order.talk, code, machines)
+
+            def outcome(events: list[Event]) -> str:
+                return desk_outcome(order.talk, code, events).value
+
+        return stream(_run(steps, outcome, limits.seconds, request.receive, quiet=True))
 
     return site
 
