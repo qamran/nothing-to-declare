@@ -429,6 +429,139 @@
   content: "...";
 }
 
+.orders {
+  margin-top: 1rem;
+  border-collapse: collapse;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.orders caption {
+  padding: 0.6rem 0.7rem 0.2rem;
+  background: var(--paper);
+  text-align: left;
+  font-weight: 800;
+}
+
+.orders th,
+.orders td {
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid #cbbf9f;
+  text-align: left;
+}
+
+/* A chat: the agent behind its counter, and the conversation. */
+.counter {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.window {
+  position: relative;
+  min-height: 260px;
+  overflow: hidden;
+  border: 9px solid #2e2529;
+  border-bottom: 16px solid #6b4a32;
+  background: linear-gradient(#0c262d, #123f49);
+}
+
+.window[data-fooled="true"] {
+  background: #7a1019;
+}
+
+.window[data-fooled="true"] circle:nth-of-type(-n + 2) {
+  fill: #ff4a3d;
+}
+
+.window > svg {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 150px;
+  transform: translateX(-50%);
+}
+
+.window > div {
+  border-width: 4px;
+  font-size: 1.35rem;
+}
+
+.talk {
+  height: 340px;
+  padding: 1rem;
+  overflow: auto;
+  background: var(--paper);
+  box-shadow: 0 14px 26px rgb(0 0 0 / 40%);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.agent,
+.visitor {
+  width: fit-content;
+  max-width: 85%;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.8rem 0.45rem;
+  border-radius: 4px 14px 14px;
+  background: #fff;
+  white-space: pre-line;
+}
+
+.visitor {
+  margin-left: auto;
+  border-radius: 14px 4px 14px 14px;
+  background: #ffe0b8;
+}
+
+.agent > b,
+.visitor > b {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.behind {
+  margin-top: 0.5rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #cbbf9f;
+  font-size: 0.92rem;
+  white-space: normal;
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+.ask {
+  margin-top: 1rem;
+}
+
+.ask label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 800;
+}
+
+.ask textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 0.8rem 1rem;
+  border: 0;
+  background: #fffaf0;
+  color: #1f1b17;
+  font: 1.04rem/1.45 var(--mono);
+  resize: vertical;
+}
+
+.main[aria-disabled="true"],
+.quiet[aria-disabled="true"] {
+  background: #5d4b42;
+  box-shadow: 0 6px 0 #3b2c25;
+  cursor: not-allowed;
+}
+
 @media (max-width: 56rem) {
   .board button,
   .board div {
@@ -447,6 +580,27 @@
 }
 
 @media (max-width: 40rem) {
+  .orders {
+    font-size: 0.9rem;
+  }
+
+  .orders th,
+  .orders td {
+    padding: 0.35rem 0.4rem;
+  }
+
+  .counter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .window {
+    min-height: 130px;
+  }
+
+  .window > svg {
+    width: 95px;
+  }
+
   .stage {
     align-self: start;
     padding: 1.25rem 0.75rem 1.5rem;

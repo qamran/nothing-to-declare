@@ -36,9 +36,11 @@ A rehearsal on 22 December 2026 with the two real nights worked: the game gave t
 
 **Still open for hosting:** the plan for deliverable 4 has a firewall rule that limits `POST /api/runs` for all server processes together. It does not exist yet, and it needs the owner's approval. Until then, only the limit inside each process applies.
 
+**Still open in deliverable 5:** the Back Office works in the tests with a scripted model, but its 10 attempts with Gemini ([#35](https://github.com/qamran/nothing-to-declare/issues/35)) are missing. The limit of 1,050 calls was approved for the recordings only, so ask the owner before making them. The demo in the README ([#19](https://github.com/qamran/nothing-to-declare/issues/19)) is missing too.
+
 ## What to do next
 
-1. Merge the finished deliverable 4 into `deliverable-5-more-agents` and run all tests.
+1. Deliverable 4 is merged into `deliverable-5-more-agents`.
 2. Finish what is open in deliverable 5, then release [#41](https://github.com/qamran/nothing-to-declare/pull/41).
 3. Do not change any email, prompt, tool or the studio. `api/tests/test_frozen_agent.py` guards this. Only the prices of the machines may still change. Section 9 of the design explains why.
 

@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 import { policy } from "./lib/policy";
 
 const nextConfig: NextConfig = {
+  // Otherwise `npm run dev` writes an AGENTS.md into the folder.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   headers: async () => [
     {
