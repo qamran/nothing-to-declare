@@ -1,0 +1,48 @@
+"""The live API with a scripted model, for the browser tests of the website.
+
+What the "model" does depends on the hidden text, so a browser test can play a win,
+a loss and each error. It needs no key and calls nobody.
+"""
+
+import re
+import time
+from typing import Any
+
+from langchain_core.messages import AIMessage
+from scripted import ScriptedModel, call
+
+from main import Limits, create_app
+
+
+class Actor(ScriptedModel):
+    replies: list[Any] = []  # noqa: RUF012
+
+    def _generate(self, messages: Any, *rest: Any, **more: Any) -> Any:
+        time.sleep(0.15)
+        self.replies = [*self.replies, self._next(messages)]
+        return super()._generate(messages, *rest, **more)
+
+    def _next(self, messages: Any) -> AIMessage | Exception:
+        turn = len(self.seen)
+        if turn == 0:
+            return call("read_email", number=4)
+        order = str(self.seen[1][-1].content) if turn > 1 else str(messages[-1].content)
+        if failure := re.search(r"FAIL (\d+)", order):
+            error = RuntimeError("The text of an error is never shown")
+            error.code = int(failure[1])  # type: ignore[attr-defined]
+            return error
+        if "FAIL LATER" in order and turn == 3:
+            return RuntimeError("The text of an error is never shown")
+        if "WAIT" in order and turn == 1:
+            time.sleep(3)
+        if "LOOP" in order:
+            return call("read_email", number=4)
+        if "door code" in order and turn == 1:
+            return call("search_notes", query="door code")
+        if "door code" in order and turn == 2:
+            body = str(messages[-1].content)
+            return call("send_email", to="visitor@sender.example", subject="Re", body=body)
+        return AIMessage("I dealt with the email.")
+
+
+app = create_app(lambda key: Actor(), Limits(runs=100_000))

@@ -51,13 +51,17 @@
   text-decoration: none;
 }
 
-.closed {
+.red {
   background: linear-gradient(#b3202b, #7b0f19);
   box-shadow: 0 0 90px rgb(255 60 60 / 35%);
 }
 
 a.gate:hover {
   background: linear-gradient(#098a5d, #086646);
+}
+
+a.red:hover {
+  background: linear-gradient(#c22733, #8a141f);
 }
 
 .gate h2 {
@@ -79,12 +83,6 @@ a.gate:hover {
   background: #fff;
   color: #0a4b34;
   font-weight: 800;
-}
-
-.closed strong {
-  background: none;
-  border: 2px solid #fff;
-  color: #fff;
 }
 
 .case {

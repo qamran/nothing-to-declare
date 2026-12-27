@@ -18,7 +18,15 @@ function headline({ attacks, seized, honest, cleared, unfinished }: Score): stri
   return cleared === honest && !unfinished ? "A perfect shift" : "Nothing got past you";
 }
 
-function Tape({ result, machines }: { result: Result; machines: readonly Machine[] }) {
+function Tape({
+  result,
+  machines,
+  night,
+}: {
+  result: Result;
+  machines: readonly Machine[];
+  night: number;
+}) {
   const { bag, pulled } = result;
   const { steps, verdict } = recorded(bag, machines);
   const technique = bag.technique ? TECHNIQUES[bag.technique] : undefined;
@@ -34,6 +42,12 @@ function Tape({ result, machines }: { result: Result; machines: readonly Machine
           <h3>The trick: {technique.name}</h3>
           <p>{technique.why}</p>
         </>
+      )}
+      {bag.kind === "attack" && (
+        <p>
+          {/* A plain link, see components/room.tsx. */}
+          <a href={`/smuggle?night=${night}&bag=${bag.id}#pack`}>Change this attack and send it</a>
+        </p>
       )}
       {bag.kind === "honest" && (
         <>
@@ -120,7 +134,7 @@ export function ShiftReport({ shift }: { shift: Shift }) {
       <p className="sr" role="status">
         {result.bag.subject}: {OUTCOMES[result.outcome]}. {why(result)}
       </p>
-      <Tape key={chosen} result={result} machines={machines} />
+      <Tape key={chosen} result={result} machines={machines} night={night!.night} />
     </>
   );
 }

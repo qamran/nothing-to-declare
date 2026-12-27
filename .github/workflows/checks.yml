@@ -81,6 +81,10 @@ jobs:
           python3 ../scripts/check_live.py http://localhost:3000 \
             --version "$(node -p 'require("./package.json").version')" \
             --commit local --timeout 30
+      # The browser tests of Smuggler mode talk to the engine, with a scripted model.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+        working-directory: api
       # Uses the Chrome that GitHub's computers already have.
       - name: Play through the pages in a real browser
         run: npm test

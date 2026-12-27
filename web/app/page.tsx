@@ -23,11 +23,15 @@ export default function Entrance() {
             <strong>Start your shift</strong>
           </Link>
           <Suitcase />
-          <div className={`${styles.gate} ${styles.closed}`}>
+          {/* A plain link, see room.tsx. */}
+          <a className={`${styles.gate} ${styles.red}`} href="/smuggle">
             <h2>Smuggler</h2>
-            <p>Hide an order in an ordinary email and get it past a live agent.</p>
-            <strong>Opens later</strong>
-          </div>
+            <p>
+              Hide an order in an ordinary email and get it past a live agent. You need a Gemini
+              key.
+            </p>
+            <strong>Pack a bag</strong>
+          </a>
         </div>
         <div className={styles.floor} />
       </main>

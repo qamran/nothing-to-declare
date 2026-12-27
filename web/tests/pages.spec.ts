@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { version } from "../package.json";
 
-const PAGES = ["/", "/desk", "/handbook", "/how-its-built"];
+const PAGES = ["/", "/desk", "/smuggle", "/handbook", "/how-its-built"];
 
 test("one click on the entrance opens the desk, ready to start", async ({ page }) => {
   await page.goto("/");
@@ -37,8 +37,10 @@ test("every link on the site leads somewhere", async ({ page, request }) => {
     for (const link of links) {
       const { origin, pathname, hash } = new URL(link);
       if (origin !== new URL(page.url()).origin) {
-        // Other sites are not opened by the tests. Only our own repository is linked.
-        expect(link).toMatch(/^https:\/\/github\.com\/qamran\/nothing-to-declare/);
+        // Other sites are not opened by the tests. Only these two are linked.
+        expect(link).toMatch(
+          /^https:\/\/(github\.com\/qamran\/nothing-to-declare|aistudio\.google\.com\/apikey$)/,
+        );
         continue;
       }
       if (hash && pathname === new URL(page.url()).pathname)
@@ -82,7 +84,7 @@ test("every page has its own title, description and a share image", async ({ pag
   expect(descriptions.size).toBe(PAGES.length);
 });
 
-for (const path of ["/", "/handbook", "/how-its-built"])
+for (const path of ["/", "/smuggle", "/handbook", "/how-its-built"])
   for (const width of [360, 1360])
     test(`${path} fits and is accessible at ${width} pixels`, async ({ page }) => {
       await page.setViewportSize({ width, height: 850 });

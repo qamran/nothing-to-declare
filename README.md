@@ -2,8 +2,8 @@
 
 **Can you stop a prompt injection before the AI agent obeys it?**
 
-**[Play Inspector mode](https://nothing-to-declare.vercel.app)**, free and without an account.
-Smuggler mode is still being built.
+**[Play it here](https://nothing-to-declare.vercel.app)**. Inspector mode is free and needs no
+account. Smuggler mode needs your own Gemini API key.
 
 Prompt injection is when someone hides instructions inside ordinary content,
 such as an email, and an AI agent follows them as if they came from its owner.
@@ -58,7 +58,7 @@ set-ups with their ranges and limits, and
 - [x] Attacks, defences and recorded runs
 - [x] Results page
 - [x] Inspector mode and x-ray replay
-- [ ] Smuggler mode with your own API key
+- [x] Smuggler mode with your own API key
 - [ ] More agents and levels
 
 ## Licence

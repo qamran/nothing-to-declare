@@ -68,6 +68,37 @@
   color: #10282e;
 }
 
+.room[data-mode="smuggler"] {
+  --wall: #43202b;
+  --wall-dark: #200f17;
+  --wall-light: #94504a;
+  --wall-mid: #632f36;
+}
+
+.room[data-mode="smuggler"] .wall {
+  --green: var(--red);
+  --green-dark: #2a0a10;
+}
+
+.room[data-mode="smuggler"] .sign {
+  box-shadow: 0 0 60px rgb(255 70 70 / 35%);
+}
+
+.room[data-mode="smuggler"] .doors a {
+  border-color: #7b4650;
+  background: #2c141d;
+  color: #f3dcd8;
+}
+
+.room[data-mode="smuggler"] .doors a:hover {
+  background: #50242f;
+}
+
+.room[data-mode="smuggler"] .doors a[aria-current] {
+  background: #f8e9e5;
+  color: #36121a;
+}
+
 @media (max-width: 40rem) {
   .wall {
     flex-direction: column;
