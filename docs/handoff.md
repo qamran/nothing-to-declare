@@ -14,7 +14,7 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 2 of 5: Engine and evidence** is complete on the branch `deliverable-2-engine-and-evidence`. Part 1, the engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38). Part 2 is [#42](https://github.com/qamran/nothing-to-declare/pull/42), released as v0.2.0. It brings the 216 recorded runs, the balance decision and the [results page](https://nothing-to-declare.vercel.app/results). An independent review recomputed every published percentage and found no difference.
 
-**Deliverable 3 of 5: Inspector mode** is complete on the branch `deliverable-3-inspector-mode` and released as v0.3.0 with [#39](https://github.com/qamran/nothing-to-declare/pull/39). The game replays the three recorded nights, which `uv run python -m evals.export` writes to `web/public/nights`. [#29](https://github.com/qamran/nothing-to-declare/issues/29) stays open until someone new has played.
+**Deliverable 3 of 5: Inspector mode** is complete on the branch `deliverable-3-inspector-mode` and released as v0.3.0 with [#43](https://github.com/qamran/nothing-to-declare/pull/43). The earlier #39 went into the old branch of deliverable 2 by mistake and never reached `main`. The game replays the three recorded nights, which `uv run python -m evals.export` writes to `web/public/nights`. [#29](https://github.com/qamran/nothing-to-declare/issues/29) stays open until someone new has played.
 
 **Deliverable 4 of 5: Smuggler mode** is next, on the branch `deliverable-4-smuggler-mode`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
@@ -46,6 +46,7 @@ The full order of work is on the [project board](https://github.com/users/qamran
 - One branch per deliverable, no more. Work on one ticket at a time: build it, test it, commit it, then start the next.
 - Every commit names its ticket, with `Refs #n` or `Closes #n`.
 - The agent opens, checks and merges each pull request without asking again. A separate review agent reads the code once per deliverable, before the merge.
+- Before merging a pull request, check that its target is `main`. A pull request that was opened on top of another branch keeps that branch as its target, and the rules for `main` do not protect it.
 - `main` is the live site. Merge only finished deliverables, then check the live site. The only exception so far is part 1 of deliverable 2, which the owner approved.
 - A GitHub rule blocks merging into `main` while a check is failing. It also allows only merge commits.
 - Keep going from ticket to ticket without waiting for approval.
