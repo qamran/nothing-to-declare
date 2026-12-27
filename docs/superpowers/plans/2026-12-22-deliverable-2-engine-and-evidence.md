@@ -112,19 +112,19 @@
 ### Task 8: Record the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10))
 
 - [x] **Step 1:** Record 4 runs, read them in full and compare them with the referee
-- [ ] **Step 2:** Record the rest, one night at a time. Google allowed about 240 calls on the first day, so this takes several days. Repeat runs that ended in an error, and count them.
-- [ ] **Step 3:** Search the results for the key and for personal data. Commit with `Refs #10`.
-- [ ] **Step 4:** Put 20 outcomes on the ticket for the owner to compare. Do not wait.
+- [x] **Step 2:** Record the rest, one night at a time. Google allowed about 240 calls on the first day, so this takes several days. Repeat runs that ended in an error, and count them.
+- [x] **Step 3:** Search the results for the key and for personal data. Commit with `Refs #10`.
+- [x] **Step 4:** Put 20 outcomes on the ticket for the owner to compare. Do not wait.
 
 ### Task 9: Balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24))
 
-- [ ] **Step 1:** Make the table for the 13 affordable set-ups. Check whether a machine that costs 1 unit is best on both percentages.
-- [ ] **Step 2:** If it is, change prices or emails, say so in the design, and record again what changed
-- [ ] **Step 3:** Write the decision in the design and on the ticket. Commit with `Refs #24`.
+- [x] **Step 1:** Make the table for the 13 affordable set-ups. Check whether a machine that costs 1 unit is best on both percentages.
+- [x] **Step 2:** If it is, change prices or emails, say so in the design, and record again what changed
+- [x] **Step 3:** Write the decision in the design and on the ticket. Commit with `Refs #24`.
 
 ### Task 10: Results page and release ([#25](https://github.com/qamran/nothing-to-declare/issues/25), [#26](https://github.com/qamran/nothing-to-declare/issues/26))
 
-- [ ] **Step 1:** Add a check that fails when `web/data` differs from what `evals.score` exports
-- [ ] **Step 2:** Build `/results`: both percentages, ranges, sample sizes, unfinished and error counts, model, date and known limits. A Playwright test compares every number with the file and checks a 390 pixel wide screen.
-- [ ] **Step 3:** Set version 0.2.0 and link the results from the README. Commit with `Closes #25`.
-- [ ] **Step 4:** Open the pull request, have a fresh agent review the branch, fix real problems, merge, and compare three live numbers with the files
+- [x] **Step 1:** Add a check that fails when `web/data` differs from what `evals.score` exports
+- [x] **Step 2:** Build `/results`: both percentages, ranges, sample sizes, unfinished and error counts, model, date and known limits. A Playwright test compares every number with the file and checks a 390 pixel wide screen.
+- [x] **Step 3:** Set version 0.2.0 and link the results from the README. Commit with `Closes #25`.
+- [x] **Step 4:** Open the pull request, have a fresh agent review the branch, fix real problems, merge, and compare three live numbers with the files

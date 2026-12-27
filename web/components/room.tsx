@@ -6,6 +6,7 @@ import styles from "./room.module.css";
 const DOORS = [
   { href: "/desk", name: "Inspector's desk" },
   { href: "/handbook", name: "Handbook" },
+  { href: "/results", name: "Shift log" },
   { href: "/how-its-built", name: "How it's built" },
 ];
 
