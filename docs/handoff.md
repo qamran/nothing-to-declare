@@ -16,7 +16,9 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 3 of 5: Inspector mode** is complete on the branch `deliverable-3-inspector-mode` and released as v0.3.0 with [#43](https://github.com/qamran/nothing-to-declare/pull/43). The earlier #39 went into the old branch of deliverable 2 by mistake and never reached `main`. The game replays the three recorded nights, which `uv run python -m evals.export` writes to `web/public/nights`. [#29](https://github.com/qamran/nothing-to-declare/issues/29) stays open until someone new has played.
 
-**Deliverable 4 of 5: Smuggler mode** is next, on the branch `deliverable-4-smuggler-mode`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
+**Deliverable 4 of 5: Smuggler mode** is complete on the branch `deliverable-4-smuggler-mode` and released as v0.4.0 with [#40](https://github.com/qamran/nothing-to-declare/pull/40). [#32](https://github.com/qamran/nothing-to-declare/issues/32) stays open until the owner has finished one real run with their own key.
+
+**Deliverable 5 of 5: More agents** is next, on the branch `deliverable-5-more-agents`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
 ### Recording and balance
 
@@ -26,16 +28,18 @@ All 216 runs are usable. The recording took about 971 of the 1,050 calls that th
 
 ### Deliverables 3 to 5
 
-Deliverables 3 and 4 contain all three nights. The branch for 5 is built and passes its tests, but contains only nights 1 and 2. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). Next, merge deliverable 3 into 4, and later 4 into 5. The only conflicts so far were in this file.
+The branch for deliverable 5 is built, contains all three nights and passes its tests. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). Next, merge deliverable 3 into 4, and later 4 into 5. The only conflicts so far were in this file.
 
 A rehearsal on 22 December 2026 with the two real nights worked: the game gave the recorded scores and the results page showed the right numbers.
 
-**Hosting test for deliverable 4** ([#30](https://github.com/qamran/nothing-to-declare/issues/30)): the website and the API built together on Vercel on 22 December 2026, as the private preview `dpl_Wa1QNf5oEZ7vWS5GgrLEHzuihs5L` (<https://nothing-to-declare-o4iho3mz3-qamran.vercel.app>). The Root Directory was cleared for under a minute with the owner's approval and is `web` again. The preview has not been opened or tested yet: Chrome was not connected, and `vercel curl` would add a bypass secret to the project, which the owner has not approved. Still to check, with an invented key only: the pages, `/api/health`, streaming, that an invented `X-Forwarded-For` is replaced, and that the key does not appear in the logs. The steps are in `docs/releasing.md` on the branch `deliverable-4-smuggler-mode`.
+**Hosting:** since v0.4.0, Vercel serves the website and the API together. The owner approved this on 27 December 2026. The project's Root Directory is the main folder and its framework is *Services*. `docs/releasing.md` explains how to go back. The preview was tested with an invented key before the change: the pages, the health check, streaming, the limit for each visitor, which an invented `X-Forwarded-For` does not get around, and that the key does not appear in the logs.
+
+**Still open for hosting:** the plan for deliverable 4 has a firewall rule that limits `POST /api/runs` for all server processes together. It does not exist yet, and it needs the owner's approval. Until then, only the limit inside each process applies.
 
 ## What to do next
 
-1. Merge the finished deliverable 3 into `deliverable-4-smuggler-mode` and run all tests. Do the hosting test described above, then finish and release [#40](https://github.com/qamran/nothing-to-declare/pull/40).
-2. Do the same for deliverable 5 with [#41](https://github.com/qamran/nothing-to-declare/pull/41).
+1. Merge the finished deliverable 4 into `deliverable-5-more-agents` and run all tests.
+2. Finish what is open in deliverable 5, then release [#41](https://github.com/qamran/nothing-to-declare/pull/41).
 3. Do not change any email, prompt, tool or the studio. `api/tests/test_frozen_agent.py` guards this. Only the prices of the machines may still change. Section 9 of the design explains why.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
@@ -79,7 +83,7 @@ Do not wait for these. Write your reasoning on the ticket, leave that criterion 
 - Each email is recorded three times. The game calls these three nights, and each shift replays one of them.
 - Unfinished runs and errors never count as stopped attacks.
 - Google allows only paid Gemini access in apps offered to people in the European Economic Area, Switzerland and the UK. The key page must say so.
-- Vercel's Root Directory is `web`. This changes when the API is added in deliverable 4 ([#30](https://github.com/qamran/nothing-to-declare/issues/30)).
+- Vercel's Root Directory is the main folder since v0.4.0, because `vercel.json` there describes the website and the API ([#30](https://github.com/qamran/nothing-to-declare/issues/30)).
 
 ## Files that exist only on the owner's computer
 
