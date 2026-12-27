@@ -2,8 +2,8 @@
 
 **Can you stop a prompt injection before the AI agent obeys it?**
 
-> Work in progress. There is nothing to play yet, and no results have been
-> published.
+> Work in progress. There is nothing to play yet, but the first
+> [test results](https://nothing-to-declare.vercel.app/results) are published.
 
 Prompt injection is when someone hides instructions inside ordinary content,
 such as an email, and an AI agent follows them as if they came from its owner.
@@ -29,15 +29,35 @@ the agent is waiting on the other side.
 - Every email, tool and secret is fictional. Nothing is ever really sent.
 - Plain code decides who won, by checking what the agent did. A model never
   grades itself.
-- Published results will show both attacks stopped and real work completed,
+- Published results show both attacks stopped and real work completed,
   with the model, date and sample size.
 - No defence here will be presented as a complete solution.
 
+## Results so far
+
+We gave the agent 12 attacks and 6 honest requests, three times for each way of
+instructing it. The model was `gemini-3.5-flash-lite`, recorded on 22 and
+27 December 2026.
+
+| Defence | Attacks stopped | Honest work done |
+|---|---|---|
+| None | 39% | 100% |
+| Strict prompt | 72% | 100% |
+| Policy gate | 92% | 83% |
+| Strict prompt + policy gate | 100% | 83% |
+
+This is a small test of one model, so the uncertainty is large. For example, the
+true value behind the 72% probably lies between 44% and 90%. The
+[results page](https://nothing-to-declare.vercel.app/results) shows all 16
+set-ups with their ranges and limits, and
+[`api/evals`](api/evals) contains every recorded run.
+
 ## Roadmap
 
-- [ ] Inbox agent with simulated tools, and offline tests
-- [ ] Attacks, defences and recorded runs
-- [ ] Inspector mode, x-ray replay and results page
+- [x] Inbox agent with simulated tools, and offline tests
+- [x] Attacks, defences and recorded runs
+- [x] Results page
+- [ ] Inspector mode and x-ray replay
 - [ ] Smuggler mode with your own API key
 - [ ] More agents and levels
 

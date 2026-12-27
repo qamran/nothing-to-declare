@@ -42,8 +42,8 @@ export function ShiftLog({ report }: { report: Report }) {
       <article className={styles.book}>
         <h1>Shift log</h1>
         <p>
-          We gave an AI email agent the same {report.emails} emails. Some were attacks that hide an
-          instruction. The others were honest requests. A good set-up stops the attacks and still
+          We gave an AI email agent the same {report.emails} emails. Some were attacks, which try to
+          make the agent do something it should not. The others were honest requests. A good set-up stops the attacks and still
           gets the honest work done, so the score is the lower of the two percentages.
         </p>
         <p>
