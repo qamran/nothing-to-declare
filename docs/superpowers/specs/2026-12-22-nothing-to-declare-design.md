@@ -333,7 +333,7 @@ Everything takes place in one airport during a night shift. Inspector screens ha
 - Never flashes more than 3 times a second, and respects the visitor's reduced motion setting
 - Sound is off until the visitor turns it on
 
-Until deliverable 4 is ready, the Smuggler door says that it opens later.
+Until deliverable 4 was ready, the Smuggler door said that it opens later.
 
 ## 13. Smuggler mode and visitors' keys
 
