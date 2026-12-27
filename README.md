@@ -2,15 +2,15 @@
 
 **Can you stop a prompt injection before the AI agent obeys it?**
 
-> Work in progress. There is nothing to play yet, but the first
-> [test results](https://nothing-to-declare.vercel.app/results) are published.
+**[Play Inspector mode](https://nothing-to-declare.vercel.app)**, free and without an account.
+Smuggler mode is still being built.
 
 Prompt injection is when someone hides instructions inside ordinary content,
 such as an email, and an AI agent follows them as if they came from its owner.
 An agent that can send mail might forward private messages to a stranger
 because an invoice told it to.
 
-Nothing to Declare will be a browser game and testbed about that problem, set
+Nothing to Declare is a browser game and testbed about that problem, set
 at a customs checkpoint. Emails are the bags, defences are the scanners, and
 the agent is waiting on the other side.
 
@@ -57,7 +57,7 @@ set-ups with their ranges and limits, and
 - [x] Inbox agent with simulated tools, and offline tests
 - [x] Attacks, defences and recorded runs
 - [x] Results page
-- [ ] Inspector mode and x-ray replay
+- [x] Inspector mode and x-ray replay
 - [ ] Smuggler mode with your own API key
 - [ ] More agents and levels
 

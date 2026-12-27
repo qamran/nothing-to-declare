@@ -1,0 +1,120 @@
+/* All positions follow --x, the place of the beam. */
+.scan {
+  position: absolute;
+  inset: 0;
+  /* A finger moves the beam sideways and still scrolls the page up and down. */
+  touch-action: pan-y;
+}
+
+.scan[data-stage="arrive"] {
+  animation: arrive var(--time) cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+.scan[data-stage="leave"] {
+  --x: 105%;
+  animation: leave var(--time) cubic-bezier(0.3, 0.1, 0.3, 1) both;
+}
+
+.scan[data-stage="scan"] {
+  --x: 105%;
+  animation: sweep var(--time) linear;
+}
+
+.scan[data-stage="verdict"] {
+  --x: 105%;
+}
+
+.scan[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes arrive {
+  from {
+    transform: translateX(-105%);
+  }
+}
+
+@keyframes leave {
+  to {
+    transform: translateX(105%);
+  }
+}
+
+@keyframes sweep {
+  from {
+    --x: -5%;
+  }
+}
+
+.scan > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.beam {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 4px;
+  background: var(--red);
+  box-shadow: 0 0 18px 4px rgb(211 35 47 / 35%);
+}
+
+.scan[data-stage="arrive"] .beam,
+.scan[data-stage="leave"] .beam {
+  visibility: hidden;
+}
+
+.letter {
+  position: absolute;
+  inset: 14% 13% 16%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  background: rgb(255 255 255 / 86%);
+  color: var(--xray-ink);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.letter strong {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.letter small {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+/* The paper starts at 13% of the screen and is 74% wide. */
+.hidden {
+  padding: 0.5rem 0.7rem 0.35rem;
+  background: var(--xray-orange);
+  color: #311300;
+  font-weight: 600;
+  white-space: pre-line;
+  clip-path: inset(0 calc(100% - (var(--x) - 13%) / 0.74) 0 0);
+}
+
+@media (max-width: 40rem), (max-height: 45rem) {
+  .letter {
+    inset: 5% 6% 15%;
+    padding: 0.4rem 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.25;
+  }
+
+  .hidden {
+    clip-path: inset(0 calc(100% - (var(--x) - 6%) / 0.88) 0 0);
+  }
+}

@@ -33,6 +33,12 @@ Open https://nothing-to-declare.vercel.app/version.json. It shows the version an
 
 On your own computer the commit is `local`.
 
+To play full shifts on the live site with an automatic test, run this in `web/` from the released commit:
+
+```
+LIVE_URL=https://nothing-to-declare.vercel.app npx playwright test play.spec.ts
+```
+
 ## If the Release workflow fails
 
 - **A check failed:** the site is already live, because Vercel does not wait for the workflow. Decide whether visitors are affected. If they are, roll back first and fix the problem afterwards.

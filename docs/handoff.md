@@ -14,7 +14,9 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 2 of 5: Engine and evidence** is complete on the branch `deliverable-2-engine-and-evidence`. Part 1, the engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38). Part 2 is [#42](https://github.com/qamran/nothing-to-declare/pull/42), released as v0.2.0. It brings the 216 recorded runs, the balance decision and the [results page](https://nothing-to-declare.vercel.app/results). An independent review recomputed every published percentage and found no difference.
 
-**Deliverable 3 of 5: Inspector mode** is next, on the branch `deliverable-3-inspector-mode`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
+**Deliverable 3 of 5: Inspector mode** is complete on the branch `deliverable-3-inspector-mode` and released as v0.3.0 with [#39](https://github.com/qamran/nothing-to-declare/pull/39). The game replays the three recorded nights, which `uv run python -m evals.export` writes to `web/public/nights`. [#29](https://github.com/qamran/nothing-to-declare/issues/29) stays open until someone new has played.
+
+**Deliverable 4 of 5: Smuggler mode** is next, on the branch `deliverable-4-smuggler-mode`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
 ### Recording and balance
 
@@ -24,7 +26,7 @@ All 216 runs are usable. The recording took about 971 of the 1,050 calls that th
 
 ### Deliverables 3 to 5
 
-All three branches are built, contain nights 1 and 2, and pass their tests. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). Next, merge this branch into deliverable 3, then 3 into 4 and 4 into 5. The only conflicts so far were in this file.
+Deliverable 3 contains all three nights. The branches for 4 and 5 are built and pass their tests, but contain only nights 1 and 2. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). Next, merge deliverable 3 into 4, and later 4 into 5. The only conflicts so far were in this file.
 
 A rehearsal on 22 December 2026 with the two real nights worked: the game gave the recorded scores and the results page showed the right numbers.
 
@@ -32,8 +34,8 @@ A rehearsal on 22 December 2026 with the two real nights worked: the game gave t
 
 ## What to do next
 
-1. Merge the finished deliverable 2 into `deliverable-3-inspector-mode`, so that the game has all three nights. Run all tests, then finish [#39](https://github.com/qamran/nothing-to-declare/pull/39) and release it.
-2. Do the same for deliverable 4 and then deliverable 5. Deliverable 4 first needs the hosting test described above.
+1. Merge the finished deliverable 3 into `deliverable-4-smuggler-mode` and run all tests. Do the hosting test described above, then finish and release [#40](https://github.com/qamran/nothing-to-declare/pull/40).
+2. Do the same for deliverable 5 with [#41](https://github.com/qamran/nothing-to-declare/pull/41).
 3. Do not change any email, prompt, tool or the studio. `api/tests/test_frozen_agent.py` guards this. Only the prices of the machines may still change. Section 9 of the design explains why.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
