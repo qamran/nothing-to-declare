@@ -1,0 +1,40 @@
+.path {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.6rem;
+  max-width: none !important;
+  padding: 0;
+  list-style: none;
+}
+
+.path li {
+  position: relative;
+  padding: 0.8rem 0.8rem 0.6rem;
+  border: 4px solid var(--xray-blue);
+  border-radius: 12px;
+  background: var(--xray-paper);
+  color: var(--xray-ink);
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+
+.path b {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 1.1rem;
+  font-weight: 900;
+}
+
+.path li:first-child {
+  border-color: #b75506;
+}
+
+.path li:last-child {
+  border-color: #2e7a43;
+}
+
+@media (max-width: 56rem) {
+  .path {
+    grid-template-columns: 1fr;
+  }
+}
