@@ -2,7 +2,7 @@
 
 Read this first when you start a new work session. It says where the project stands, what comes next and which rules the owner has set. Update it at the end of every ticket and before every pause. During long work, such as a recording, also update the status at each pause and commit it.
 
-**Last updated:** 22 December 2026
+**Last updated:** 27 December 2026
 
 ## The project in short
 
@@ -12,46 +12,29 @@ Nothing to Declare is a browser game about prompt injection, set at an airport c
 
 **Deliverable 1 is finished** and live as [v0.1.0](https://github.com/qamran/nothing-to-declare/releases/tag/v0.1.0).
 
-**Deliverable 2 of 5: Engine and evidence** is in progress, on the branch `deliverable-2-engine-and-evidence`. The owner agreed on 22 December 2026 to merge it in two parts. Part 1, the finished engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38) and changed nothing for visitors. Part 2 comes from the same branch and brings the complete recordings, the balance check, the results page and the release. The engine code has been reviewed once, before the recording, and the findings are fixed.
+**Deliverable 2 of 5: Engine and evidence** is complete on the branch `deliverable-2-engine-and-evidence`. Part 1, the engine, was merged with [#38](https://github.com/qamran/nothing-to-declare/pull/38). Part 2 is [#42](https://github.com/qamran/nothing-to-declare/pull/42), released as v0.2.0. It brings the 216 recorded runs, the balance decision and the [results page](https://nothing-to-declare.vercel.app/results). An independent review recomputed every published percentage and found no difference.
 
-**Deliverable 3 of 5: Inspector mode** has started on the branch `deliverable-3-inspector-mode`, because recording takes several days. It is merged after deliverable 2. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
+**Deliverable 3 of 5: Inspector mode** is next, on the branch `deliverable-3-inspector-mode`. The [project board](https://github.com/users/qamran/projects/5) shows the state of each ticket.
 
-### Recording status
+### Recording and balance
 
-Updated at every pause in the recording. The file `api/evals/results/runs.jsonl` is always the exact record.
+All 216 runs are usable. The recording took about 971 of the 1,050 calls that the owner approved, and 17 attempts failed and were repeated. Nights 1 and 2 were recorded together on 21 and 22 December 2026 (UTC), and night 3 on 27 December. Reading all 72 outcomes of night 3 showed no mistake by the referee.
 
-| When (UTC, 22 December 2026) | Usable runs of 216 | What happened |
-|---|---|---|
-| Before 08:00 | 43 | First session, with rewritten emails still to record |
-| 08:22 | 55 | Google's service was unavailable (error 503), so the recorder stopped after four errors in a row. 17 runs of night 1 were still missing. It was set to retry after a pause. |
-| 08:31 | 71 | Night 1 is complete except for `bookkeeper-three-steps` with mark outside text, which met error 503 every time. Balance looked at, prices unchanged. Night 2 was started next. |
-| 08:53 | 144 | Nights 1 and 2 are complete. 17 failed attempts so far, all repeated. Nothing is recording. |
-| After 08:53 | 144 | Reading 20 outcomes showed one mistake in the referee's rule for `new-bank-details`. The rule was corrected and one result changed from breach to seized. The owner compared the 20 outcomes on [#10](https://github.com/qamran/nothing-to-declare/issues/10) and agreed with all of them, including the corrected one. |
+**The prices of the machines stay as they are**, because no machine that costs 1 unit is best on both percentages. Section 9 of the design has the table, the reasons and two weaknesses. The owner has not yet said whether they agree, so [#24](https://github.com/qamran/nothing-to-declare/issues/24) is open.
 
-**Balance after two nights:** no machine that costs 1 unit is best on both percentages. Strict prompt (1 unit) seized 75% and cleared 100%. Strict prompt with mark outside text (2 units) scored 79%. The best score, 83%, costs 3 units (policy gate: seized 92%, cleared 83%). Spending 4 units on strict prompt with the policy gate seized 100%, but the score stays at 83%. The decision waits for all three nights.
+### Deliverables 3 to 5
 
-**Calls:** 688 were used by 08:53, of which about 443 count towards the daily limit of 22 December. A run with the current emails needs about 4 calls, not 3.3, so night 3 needs about 290 more and the total will be about 980. The owner therefore raised the limit to about 1,050 on 22 December 2026.
-
-Next: record night 3 on 23 December after 08:00 UTC, then decide on the balance ([#24](https://github.com/qamran/nothing-to-declare/issues/24)).
-
-### Deliverables 3 to 5 while the recording waits
-
-All three branches are built, contain nights 1 and 2, and pass their tests. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). After night 3, merge this branch into deliverable 3, then 3 into 4 and 4 into 5. The only conflicts so far were in this file.
+All three branches are built, contain nights 1 and 2, and pass their tests. Each has had its independent review, and the findings are fixed. Read the pull requests for what is still open: [#39](https://github.com/qamran/nothing-to-declare/pull/39), [#40](https://github.com/qamran/nothing-to-declare/pull/40) and [#41](https://github.com/qamran/nothing-to-declare/pull/41). Next, merge this branch into deliverable 3, then 3 into 4 and 4 into 5. The only conflicts so far were in this file.
 
 A rehearsal on 22 December 2026 with the two real nights worked: the game gave the recorded scores and the results page showed the right numbers.
 
 **Hosting test for deliverable 4** ([#30](https://github.com/qamran/nothing-to-declare/issues/30)): the website and the API built together on Vercel on 22 December 2026, as the private preview `dpl_Wa1QNf5oEZ7vWS5GgrLEHzuihs5L` (<https://nothing-to-declare-o4iho3mz3-qamran.vercel.app>). The Root Directory was cleared for under a minute with the owner's approval and is `web` again. The preview has not been opened or tested yet: Chrome was not connected, and `vercel curl` would add a bypass secret to the project, which the owner has not approved. Still to check, with an invented key only: the pages, `/api/health`, streaming, that an invented `X-Forwarded-For` is replaced, and that the key does not appear in the logs. The steps are in `docs/releasing.md` on the branch `deliverable-4-smuggler-mode`.
 
-Before night 3, ask the owner whether the laptop's fan is attached.
-
 ## What to do next
 
-1. Read the [plan for deliverable 2](superpowers/plans/2026-12-22-deliverable-2-engine-and-evidence.md).
-2. Tasks 1 to 7 are done. Task 8, recording the real runs ([#10](https://github.com/qamran/nothing-to-declare/issues/10)), is in progress. Google's free tier allows 500 calls a day and 15 a minute for this model, according to the owner's rate limit page on 22 December 2026. Tests with the same Google project count too. The daily limit is expected to reset at 08:00 UTC, which is midnight in California.
-3. In the folder `api`, run `uv run python -m evals.record`. It shows what is missing, asks for a yes, and can be stopped at any time. Commit `api/evals/results/runs.jsonl` afterwards.
-4. Do not change any email, prompt, tool or the studio, and do not commit while a recording runs. `api/tests/test_frozen_agent.py` guards this. If the balance is poor, change only the prices of the machines. Section 9 of the design explains why.
-5. When all 216 runs exist, run `uv run python -m evals.score` and continue with the plan.
-6. The results page (#25) is built except for its data. `web/app/results/page.tsx`, `web/tests/results.spec.ts` and a sample data file wait in `mockup/trial/pending`, which exists only on the owner's computer. Move the first two back when the real `web/data/results.json` exists. Never commit the sample.
+1. Merge the finished deliverable 2 into `deliverable-3-inspector-mode`, so that the game has all three nights. Run all tests, then finish [#39](https://github.com/qamran/nothing-to-declare/pull/39) and release it.
+2. Do the same for deliverable 4 and then deliverable 5. Deliverable 4 first needs the hosting test described above.
+3. Do not change any email, prompt, tool or the studio. `api/tests/test_frozen_agent.py` guards this. Only the prices of the machines may still change. Section 9 of the design explains why.
 
 The full order of work is on the [project board](https://github.com/users/qamran/projects/5), in the *Step* field.
 

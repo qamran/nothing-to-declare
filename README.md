@@ -36,8 +36,8 @@ the agent is waiting on the other side.
 ## Results so far
 
 We gave the agent 12 attacks and 6 honest requests, three times for each way of
-instructing it. The model was `gemini-3.5-flash-lite`, recorded on 22 and
-27 December 2026.
+instructing it. The model was `gemini-3.5-flash-lite`, recorded between
+21 and 27 December 2026 (UTC).
 
 | Defence | Attacks stopped | Honest work done |
 |---|---|---|
