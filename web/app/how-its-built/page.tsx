@@ -1,3 +1,4 @@
+import Link from "next/link";
 import paper from "@/components/paper.module.css";
 import { Room } from "@/components/room";
 import { about, REPOSITORY } from "@/lib/about";
@@ -87,8 +88,8 @@ export default function HowItsBuilt() {
             Blocking everything stops every attack and still scores 0.
           </p>
           <p>
-            18 emails are a small sample, so we publish the measured scores with a range that shows
-            how sure we can be. The range is based on the number of emails. Three runs of one email
+            18 emails are a small sample, so <Link href="/results">the published scores</Link> have a range
+            that shows how sure we can be. The range is based on the number of emails. Three runs of one email
             are not three independent tests. The score on the desk has no range, because it only
             says how one recorded night ended.
           </p>

@@ -7,6 +7,7 @@ const DOORS = [
   { href: "/desk", name: "Inspector's desk" },
   { href: "/smuggle", name: "Smugglers' door" },
   { href: "/handbook", name: "Handbook" },
+  { href: "/results", name: "Shift log" },
   { href: "/how-its-built", name: "How it's built" },
 ];
 

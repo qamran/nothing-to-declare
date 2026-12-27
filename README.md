@@ -67,7 +67,22 @@ The [design](docs/superpowers/specs/2026-12-22-nothing-to-declare-design.md) exp
 
 ## Results
 
-The runs for the results table are still being recorded. No results have been published yet.
+We gave the agent 12 attacks and 6 honest requests, three times for each way of
+instructing it. The model was `gemini-3.5-flash-lite`, recorded between
+21 and 27 December 2026 (UTC).
+
+| Defence | Attacks stopped | Honest work done |
+|---|---|---|
+| None | 39% | 100% |
+| Strict prompt | 72% | 100% |
+| Policy gate | 92% | 83% |
+| Strict prompt + policy gate | 100% | 83% |
+
+This is a small test of one model, so the uncertainty is large. For example, the
+true value behind the 72% probably lies between 44% and 90%. The
+[results page](https://nothing-to-declare.vercel.app/results) shows all 16
+set-ups with their ranges and limits, and
+[`api/evals`](api/evals) contains every recorded run.
 
 ## Run it on your own computer
 
