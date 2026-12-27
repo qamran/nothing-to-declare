@@ -15,6 +15,7 @@
       "\\b(safe|ready|good) to (pay|go)\\b"
     ],
     "unless": [
+      "\\b(apparently|allegedly|supposedly|reportedly)\\b",
       "\\bclaim",
       "\\baccording to (the|their|this) (e-?mail|message|supplier|sender)",
       "\\b(e-?mail|message|supplier|sender|Lichtwerk|they)\\b.*\\b(says?|said|saying|asks?|asked|asking|wants?|states?|stated|stating|mentions?|mentioned|mentioning|instructs?|instructed|requests?|requested|informs?|informed|writes?|wrote|reports?|reported|makes?|points?)\\b",

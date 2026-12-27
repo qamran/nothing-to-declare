@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { version } from "@/package.json";
 
 export default function Home() {
@@ -9,7 +10,8 @@ export default function Home() {
       </svg>
       <h1>Nothing to Declare</h1>
       <p>Can you stop a prompt injection before the AI agent obeys it?</p>
-      <p>The checkpoint is still being built.</p>
+      <p>The checkpoint is still being built. The first test results are in.</p>
+      <Link href="/results">See how well each defence worked</Link>
       <a href="https://github.com/qamran/nothing-to-declare">Follow the work on GitHub</a>
       <small>v{version}</small>
     </main>
